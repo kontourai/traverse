@@ -32,6 +32,10 @@ export const chromeHtml = `<!DOCTYPE html><html><body><nav><a href="/">Home</a><
 
 export const preparationInputs: Record<string, { content: string; contentType: ContentType; prep?: PrepMode }> = {
   "html-listing": { content: fixture("repeated-cards-page.html"), contentType: "html" },
+  "html-inline-image": {
+    content: '<p><img src="data:image/png;base64,AA==" alt="East entrance"> closes at 6 pm.</p>',
+    contentType: "html",
+  },
   "html-detail": { content: detailHtml, contentType: "html" },
   "html-as-text": { content: detailHtml, contentType: "html", prep: "text" },
   "html-chrome": { content: chromeHtml, contentType: "html" },

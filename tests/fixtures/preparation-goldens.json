@@ -1,35 +1,40 @@
 {
-  "baseVersion": "3",
+  "baseVersion": "4",
   "cases": {
     "html-listing": {
       "preparationMode": "markdown",
-      "preparationVersion": "3+linkedom@0.18.15+turndown@7.2.5",
+      "preparationVersion": "4+linkedom@0.18.15+turndown@7.2.5",
       "digest": "1e142fd5d568584cb1f2a624d5897d1eb6443d32fd079f286f3b1836153b5fa4"
     },
     "html-detail": {
       "preparationMode": "markdown",
-      "preparationVersion": "3+linkedom@0.18.15+turndown@7.2.5",
+      "preparationVersion": "4+linkedom@0.18.15+turndown@7.2.5",
       "digest": "123450f3c6ff208baa80fdfae213ff54a5b76b5d05ee699442727dc4bf6d71d5"
     },
     "html-as-text": {
       "preparationMode": "text",
-      "preparationVersion": "3",
+      "preparationVersion": "4",
       "digest": "e840d6d39eb6200b94b778b6185460365d0d189229fd59fbefbb84b72f81b611"
     },
     "transcript": {
       "preparationMode": "transcript",
-      "preparationVersion": "3",
+      "preparationVersion": "4",
       "digest": "e3a4f070b60fdf7790a7eb53a39e1b2eed6cc446b3bcae1fbddf0a59afda727c"
     },
     "text": {
       "preparationMode": "text",
-      "preparationVersion": "3",
+      "preparationVersion": "4",
       "digest": "99387bfdeff246ba05eb188a6f6ae8e01396fae7df5b9c80d5543b40a396fae8"
     },
     "html-chrome": {
       "preparationMode": "markdown",
-      "preparationVersion": "3+linkedom@0.18.15+turndown@7.2.5",
+      "preparationVersion": "4+linkedom@0.18.15+turndown@7.2.5",
       "digest": "3841a779e748d2d858e38265d7ef4fc765ece397ae6ec9083e9c78ccaba14e0e"
+    },
+    "html-inline-image": {
+      "preparationMode": "markdown",
+      "preparationVersion": "4+linkedom@0.18.15+turndown@7.2.5",
+      "digest": "14be7e39bea1c2e46b154ebbd2c08b5197a6b0d5726ddaa7187bb43ce2d00d08"
     }
   }
 }

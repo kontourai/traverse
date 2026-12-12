@@ -322,6 +322,15 @@ export function createTurndownService(): TurndownService {
     hr: "---",
     emDelimiter: "*",
   });
+  // Embedded image bytes can fill the provider budget before the first
+  // readable line. Apply this before measuring either whole pages or cards.
+  td.addRule("inlineImageData", {
+    filter: (node) => node.nodeName === "IMG" && /^\s*data:/i.test(node.getAttribute("src") ?? ""),
+    replacement: (_, node) => {
+      const alt = (node.getAttribute("alt") ?? "").replace(/\s+/g, " ").trim();
+      return alt ? td.escape(alt) : " ";
+    },
+  });
   // Same rule as pruneMarkdownNoise, for input Turndown parses itself (a
   // bodyless fragment) or a card converted on its own: an article-scoped
   // element that pruning kept, or that sits inside an article, survives.
