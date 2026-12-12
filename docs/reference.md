@@ -113,6 +113,14 @@ Optional input:
 The rules that decide which proposals survive are in
 [Normalization semantics](../README.md#normalization-semantics).
 
+## Embedded images in HTML
+
+Markdown preparation keeps the alternate text of an `<img>` with a `data:` source
+and omits the embedded bytes before measuring chunks. A missing or empty label
+leaves a space between neighboring words. Ordinary image URLs and enclosing links
+survive. The original snapshot is unchanged. Preparation version 4 records this
+change so consumers can distinguish older citation offsets.
+
 ## Core helpers
 
 All from `@kontourai/traverse`:

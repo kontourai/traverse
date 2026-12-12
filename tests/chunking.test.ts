@@ -61,6 +61,29 @@ describe("prepareAndChunk (structural)", () => {
 });
 
 describe("markdown prep", () => {
+  it("keeps readable image labels and normal links without spending the text budget on data URLs", () => {
+    const data = "data:image/png;base64," + "A".repeat(70_000);
+    const html = `<p>West<img src="${data}">gate <a href="/map"><img src=" DATA:image/svg+xml,%3Csvg%3E" alt="Map [A]"></a></p>
+      <p>Open until 6pm</p><img src="/photo.jpg" alt="Building">`;
+    const { text } = prepareContent(html, "html", 128);
+    assert.match(text!, /West\s+gate/);
+    assert.ok(text!.includes("[Map \\[A\\]](/map)"));
+    assert.ok(text!.includes("Open until 6pm"));
+    assert.ok(text!.includes("![Building](/photo.jpg)"));
+    assert.doesNotMatch(text!, /data:/i);
+  });
+
+  it("sizes structural cards and anchors offsets after omitting embedded image bytes", () => {
+    const image = `<img src="data:image/png;base64,${"A".repeat(70_000)}" alt="Entrance">`;
+    const page = cardsHtml.replace("<h2>", image + "<h2>");
+    const r = prepareAndChunk(page, "html", { chunkSize: 400 });
+    assert.equal(r.structural, true);
+    assert.doesNotMatch(r.fullText, /data:image/);
+    assert.ok(r.fullText.includes("Entrance"));
+    assert.ok(r.chunks.some(c => c.text.includes("Program 01 Alpha")));
+    assert.ok(r.chunks.every(c => c.text.length <= 400 && r.fullText.slice(c.start, c.end) === c.text));
+  });
+
   it("preserves link hrefs (default markdown for html)", () => {
     const { text } = prepareContent(cardsHtml, "html");
     assert.match(text ?? "", /\]\(https:\/\/example\.test\/apply\/01\)/);
