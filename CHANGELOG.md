@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.6](https://github.com/kontourai/traverse/compare/v5.0.5...v5.0.6) (2026-12-13)
+
+
+### Fixes
+
+* preserve array row membership in strict extraction tools ([#244](https://github.com/kontourai/traverse/issues/244)) ([3905840](https://github.com/kontourai/traverse/commit/39058407b1102b5e20e8588c5b34c65c8f44e05c))
+
 ## [5.0.5](https://github.com/kontourai/traverse/compare/v5.0.4...v5.0.5) (2026-12-13)
 
 
