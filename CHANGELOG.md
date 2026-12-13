@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.5](https://github.com/kontourai/traverse/compare/v5.0.4...v5.0.5) (2026-12-13)
+
+
+### Fixes
+
+* read published body modules before preparing Markdown ([#242](https://github.com/kontourai/traverse/issues/242)) ([b04eaa3](https://github.com/kontourai/traverse/commit/b04eaa3e6fec5effaae6b7cbeb4dd9adcdb6a081))
+
 ## [5.0.4](https://github.com/kontourai/traverse/compare/v5.0.3...v5.0.4) (2026-12-12)
 
 
