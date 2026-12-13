@@ -183,3 +183,38 @@ describe("Relay extraction provider", () => {
     assert.equal(singleOnly.capabilities?.maxBatchSize, undefined);
   });
 });
+
+describe("strict tool array rows", () => {
+  const path = "groups[].rows[].amount";
+  const targetSchema = [{ path, type: "number" as const }, { path: "total", type: "number" as const }];
+  const response = (indices: unknown[]) => new FakeModelRuntime([{
+    provider: "fixture", model: "fixture-model", outputText: "", latencyMs: 1,
+    toolCalls: [{ id: "1", name: "submit_extraction_proposals", input: {
+      proposals: indices.map(pathIndices => ({ fieldPath: path, pathIndices, value: 25, excerpt: "25", confidence: null, locator: null, occurrenceHint: null })),
+    } }],
+    usage: { totalTokens: 7 }, stopReason: "tool_use",
+  }]);
+
+  it("keeps the field enum and carries independent positions through deduplication", async () => {
+    const { extract } = await import("../src/extract.js");
+    const schema = buildRelayExtractionSchema(targetSchema) as { properties: { proposals: { items: {
+      anyOf: { required: string[]; properties: { fieldPath: { enum: string[] } } }[];
+    } } } };
+    const [indexed, scalar] = schema.properties.proposals.items.anyOf;
+    assert.deepEqual(indexed.properties.fieldPath.enum, [path]);
+    assert.ok(indexed.required.includes("pathIndices"));
+    assert.ok(!scalar.required.includes("pathIndices"));
+    const runtime = response([[0, 0], [0, 1], [1, 0]]);
+    const result = await extract({ ...input, content: "25", sourceRef: "fixture", targetSchema, provider: createRelayExtractionProvider({ runtime }) });
+    assert.deepEqual(result.proposals.map(p => [p.fieldPath, p.pathIndices, p.provenance.locator]),
+      [[0, 0], [0, 1], [1, 0]].map(indices => [path, indices, "chars:0-2"]));
+  });
+
+  it("rejects invalid positions without silently assigning them to row zero", async () => {
+    const runtime = response([[], [0], [0, 0, 1], [-1, 1], [0, 1.5], ["0", 1], [0, 2 ** 53], null]);
+    const output = await createRelayExtractionProvider({ runtime }).extract({ ...input, targetSchema });
+    assert.deepEqual(output.proposals, []);
+    assert.equal(output.unusable, true);
+    assert.equal(output.malformedToolItems?.dropped, 8);
+  });
+});
