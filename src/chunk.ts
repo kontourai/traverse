@@ -39,7 +39,7 @@ import {
   createTurndownService,
   htmlToText,
   insideContentScope,
-  pruneMarkdownNoise,
+  parseAndPruneWithNotes,
   prunedTextWarning,
   vttToText,
   PDF_PREP_ERROR,
@@ -569,8 +569,9 @@ export function prepareAndChunk(
 
   // html + markdown: try structural, degrade gracefully on any DOM/convert error
   try {
-    const doc = parseHTML(content).document as unknown as Doc;
-    const noiseNote = prunedTextWarning("markdown prep", "page-chrome element", pruneMarkdownNoise(doc));
+    const { document, pruned } = parseAndPruneWithNotes(content);
+    const doc = document as unknown as Doc;
+    const noiseNote = prunedTextWarning("markdown prep", "page-chrome element", pruned);
     if (noiseNote !== undefined) warnings.push(noiseNote);
 
     const group = findRepeatedCards(doc);

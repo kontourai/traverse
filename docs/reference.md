@@ -121,6 +121,18 @@ leaves a space between neighboring words. Ordinary image URLs and enclosing link
 survive. The original snapshot is unchanged. Preparation version 4 records this
 change so consumers can distinguish older citation offsets.
 
+## HTML body modules
+
+Starting with preparation version 5, the Markdown paths in `prepareContent`
+and `prepareAndChunk` recover body text from empty `vue-website-component-*`
+mounts marked `data-component-type="content_module"` and `data-column-id="body"`.
+They parse the `data-options` attribute as JSON and read its `content` HTML
+string once before pruning and chunking. Existing markup takes precedence.
+They skip mounts inside `template`, `noscript`, `[hidden]` or `[aria-hidden="true"]`,
+other columns, invalid JSON and nested payloads. The text path is unchanged.
+Citations point to the resulting Markdown. The source snapshot retains
+the original attributes.
+
 ## Core helpers
 
 All from `@kontourai/traverse`:
