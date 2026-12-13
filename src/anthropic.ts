@@ -197,7 +197,7 @@ async function resolveClient(opts: AnthropicAdapterOptions): Promise<AnthropicMe
  * required flags) and demands a verbatim `excerpt` per proposal — that verbatim
  * excerpt is how provenance gets populated.
  */
-export function buildExtractionTool(targetSchema: TargetFieldSchema[]): AnthropicTool {
+export function buildExtractionTool(targetSchema: TargetFieldSchema[], strict = false): AnthropicTool {
   const fieldLines = targetSchema.map((f) => {
     const parts = [`- "${f.path}" (${f.type}`, f.required ? ", required" : "", ")"].join("");
     const enumPart = f.enumValues?.length ? ` one of: [${f.enumValues.join(", ")}].` : "";
@@ -220,9 +220,13 @@ export function buildExtractionTool(targetSchema: TargetFieldSchema[]): Anthropi
     description: [
       "Submit an array of extraction proposals for the requested target fields.",
       "You are PROPOSING for review — every proposal is a reviewable record, not a resolved value.",
-      "For EACH field you can find in the content, return one proposal per DISTINCT value the content states for it:",
-      "two different values for one field are two proposals, so a reviewer sees the conflict;",
-      "the same value stated more than once is ONE proposal. Each proposal has:",
+      ...(strict && targetSchema.some(field => field.path.includes("[]"))
+        ? [proposalRule(targetSchema), "Use pathIndices for array rows. Each proposal has:"]
+        : [
+            "For EACH field you can find in the content, return one proposal per DISTINCT value the content states for it:",
+            "two different values for one field are two proposals, so a reviewer sees the conflict;",
+            "the same value stated more than once is ONE proposal. Each proposal has:",
+          ]),
       "  - fieldPath: the exact target field path from the list below,",
       "  - value: the extracted value in the field's JSON type (a number field is a JSON number, never a string; a date field is an ISO 8601 date such as 2026-06-09),",
       "  - confidence: optional self-reported 0.0-1.0,",
@@ -250,6 +254,12 @@ type JsonSchemaObject = Record<string, unknown>;
  */
 const DISTINCT_VALUES_RULE =
   "One proposal per DISTINCT value the content states for a field: two different values for one field are two proposals, so a reviewer sees the conflict; the same value stated more than once is ONE proposal.";
+
+function proposalRule(schema: TargetFieldSchema[]): string {
+  return schema.some(field => field.path.includes("[]"))
+    ? "Return one proposal per distinct field value within each array row. Preserve the same value when it belongs to different rows. Keep fields for the same row together."
+    : DISTINCT_VALUES_RULE;
+}
 
 /**
  * Most distinct enum value sets given their own item variant. Each one repeats
@@ -286,11 +296,12 @@ function proposalItemSchema(targetSchema: TargetFieldSchema[], strict: boolean):
   const unrestricted = new Set(enumFieldsLeftUnrestricted(targetSchema));
   for (const field of targetSchema) {
     const value = fieldValueSchema(field, !unrestricted.has(field.path));
-    const key = JSON.stringify(value);
+    const key = JSON.stringify([value, strict && field.path.includes("[]")]);
     const group = groups.get(key) ?? { paths: [], value };
     groups.set(key, group);
     if (!group.paths.includes(field.path)) group.paths.push(field.path);
   }
+  const indexed = (paths?: string[]) => strict && paths?.some((path) => path.includes("[]"));
   const variant = (paths: string[] | undefined, value: JsonSchemaObject): JsonSchemaObject => ({
     type: "object",
     ...(strict ? { additionalProperties: false } : {}),
@@ -301,6 +312,13 @@ function proposalItemSchema(targetSchema: TargetFieldSchema[], strict: boolean):
       fieldPath: paths && (strict || !paths.some((path) => path.includes("[]")))
         ? { type: "string", enum: paths, description: "Exact target field path." }
         : { type: "string", description: "Exact target field path." },
+      ...(indexed(paths) ? {
+        pathIndices: {
+          type: "array",
+          items: { type: "integer", minimum: 0 },
+          description: "One zero-based index for each [] in fieldPath, outermost first. Use the same indices for fields in the same row.",
+        },
+      } : {}),
       value,
       ...(strict
         ? {
@@ -317,7 +335,7 @@ function proposalItemSchema(targetSchema: TargetFieldSchema[], strict: boolean):
         }),
     },
     required: strict
-      ? ["fieldPath", "value", "confidence", "excerpt", "locator", "occurrenceHint"]
+      ? ["fieldPath", ...(indexed(paths) ? ["pathIndices"] : []), "value", "confidence", "excerpt", "locator", "occurrenceHint"]
       : ["fieldPath", "value", "excerpt"],
   });
   const variants = [...groups.values()].map((group) => variant(group.paths, group.value));
@@ -361,7 +379,7 @@ export function buildStrictExtractionSchema(targetSchema: TargetFieldSchema[]): 
   return {
     type: "object",
     additionalProperties: false,
-    properties: { proposals: { type: "array", description: DISTINCT_VALUES_RULE, items: proposalItemSchema(targetSchema, true) } },
+    properties: { proposals: { type: "array", description: proposalRule(targetSchema), items: proposalItemSchema(targetSchema, true) } },
     required: ["proposals"],
   };
 }
@@ -400,7 +418,21 @@ function extractToolUseInput(message: AnthropicMessage, toolName: string): unkno
   return undefined;
 }
 
+// Strict tools enumerate declared paths, so they cannot spell [0] in fieldPath.
+// Reuse core normalization, including occurrence resolution and row-aware dedup.
+function indexedToolPath(path: string, indices: unknown): string | undefined {
+  if (indices === undefined) return path;
+  const depth = path.split("[]").length - 1;
+  if (!depth || /\[\d+\]/.test(path) || !Array.isArray(indices) || indices.length !== depth) return undefined;
+  for (const index of indices) {
+    if (!Number.isSafeInteger(index) || index < 0) return undefined;
+  }
+  let cursor = 0;
+  return path.replace(/\[\]/g, () => `[${indices[cursor++]}]`);
+}
+
 interface RawProposalItem {
+  pathIndices?: unknown;
   fieldPath?: unknown;
   value?: unknown;
   confidence?: unknown;
@@ -445,14 +477,15 @@ export function parseProposals(
     }
     const raw = item as RawProposalItem;
 
-    const fieldPath = stringOrUndefined(raw.fieldPath);
+    const declared = stringOrUndefined(raw.fieldPath);
+    const fieldPath = declared && indexedToolPath(declared, raw.pathIndices);
     const excerpt = stringOrUndefined(raw.excerpt);
     const confidence = finiteNumber(raw.confidence);
     const hasValue = "value" in raw;
 
     if (!fieldPath || !excerpt || !hasValue) {
       const reasons: string[] = [];
-      if (!fieldPath) reasons.push("missing fieldPath");
+      if (!fieldPath) reasons.push(declared ? "invalid pathIndices" : "missing fieldPath");
       if (!excerpt) reasons.push("missing/blank excerpt");
       if (!hasValue) reasons.push("missing value");
       warnings.push(
@@ -508,7 +541,7 @@ export function buildExtractionMessages(input: ProviderExtractionInput): { syste
     "You are PROPOSING for review — never invent values, and only propose a field",
     "when you can ground it in a verbatim excerpt from the content.",
     "Omit fields you cannot find.",
-    DISTINCT_VALUES_RULE,
+    proposalRule(input.targetSchema),
     hintLines.length ? "\nPer-field hints:" : "",
     ...hintLines,
     ...taskLines,

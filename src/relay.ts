@@ -92,7 +92,7 @@ function prepareRelayInvocation(
   input: ProviderExtractionInput,
   maxTokens: number | undefined,
 ): { request: ModelInvocationRequest; toolName: string } {
-  const tool = buildExtractionTool(input.targetSchema);
+  const tool = buildExtractionTool(input.targetSchema, true);
   const inputSchema = buildRelayExtractionSchema(input.targetSchema);
   const { systemPrompt, userMessage } = buildExtractionMessages(input);
   return {

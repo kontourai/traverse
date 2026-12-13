@@ -56,10 +56,10 @@ export function createOpenAIExtractionProvider(opts: OpenAIAdapterOptions = {}):
     capabilities: EXTRACTION_CONFORMANCE_CAPABILITIES,
     async extract(input): Promise<ProviderExtractionOutput> {
       const client = await resolveClient(opts);
-      const tool = buildExtractionTool(input.targetSchema);
       // Strict mode needs the all-required, closed dialect; an array or
       // object target has no declared nested shape, so it is sent non-strict.
       const strictSchema = buildStrictExtractionSchema(input.targetSchema);
+      const tool = buildExtractionTool(input.targetSchema, strictSchema !== undefined);
       const response = await client.create({
         model,
         max_completion_tokens: opts.maxTokens ?? 2048,
