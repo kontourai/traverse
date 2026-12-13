@@ -349,8 +349,32 @@ export function parseAndPrune(html: string): ReturnType<typeof parseHTML>["docum
   return parseAndPruneWithNotes(html).document;
 }
 
-function parseAndPruneWithNotes(html: string): { document: ReturnType<typeof parseHTML>["document"]; pruned: string[] } {
+/**
+ * Some sites leave an empty body mount for a client-side content module.
+ * Read only the published HTML field. A static node list prevents a nested
+ * payload from starting another pass. Each payload is part of the input,
+ * and the normal chrome pruning and Markdown limits apply after expansion.
+ */
+function expandBodyModules(document: ReturnType<typeof parseHTML>["document"]): void {
+  const mounts = document.querySelectorAll(
+    'body div[id^="vue-website-component-"][data-component-type="content_module"][data-column-id="body"][data-options]',
+  );
+  for (const mount of mounts) {
+    if (mount.innerHTML.trim() || mount.closest('[hidden], [aria-hidden="true"], template, noscript')) continue;
+    try {
+      const options: unknown = JSON.parse(mount.getAttribute("data-options")!);
+      if (options && typeof options === "object" && "content" in options && typeof options.content === "string") {
+        mount.innerHTML = options.content;
+      }
+    } catch {
+      // A malformed component must not prevent reading other page content.
+    }
+  }
+}
+
+export function parseAndPruneWithNotes(html: string): { document: ReturnType<typeof parseHTML>["document"]; pruned: string[] } {
   const { document } = parseHTML(html);
+  expandBodyModules(document);
   const pruned = pruneMarkdownNoise(document);
   return { document, pruned };
 }

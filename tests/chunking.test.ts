@@ -60,6 +60,58 @@ describe("prepareAndChunk (structural)", () => {
   });
 });
 
+describe("published body modules", () => {
+  function mount(options: string, existing = "") {
+    const data = options.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
+    return `<div id="vue-website-component-42" data-column-id="body" data-component-type="content_module" data-options="${data}">${existing}</div>`;
+  }
+  const page = (body: string) => `<html><body><p>First</p>${body}<p>Last</p></body></html>`;
+
+  it("prepares the published HTML once and checks citations in the prepared text", async () => {
+    const content = page(mount(JSON.stringify({
+      settings: { header: "Unpublished" },
+      content: '<h2>Visitor hours</h2><p><a href="/visit">July 12–16</a></p><script>ignore()</script><nav>Menu</nav>',
+    })));
+    const prepared = prepareContent(content, "html").text!;
+    assert.match(prepared, /First[\s\S]*## Visitor hours[\s\S]*\[July 12–16\]\(\/visit\)[\s\S]*Last/);
+    assert.doesNotMatch(prepared, /ignore|Unpublished|Menu/);
+    const { fullText } = prepareAndChunk(content, "html");
+    assert.equal(fullText, prepared);
+    const result = await extract({
+      sourceRef: "fixture:hours", content, contentType: "html",
+      targetSchema: [{ path: "title", type: "string" }], provider: markerProvider("July 12–16"),
+    });
+    const start = prepared.indexOf("July 12–16");
+    assert.equal(result.proposals[0]?.provenance.locator, `chars:${start}-${start + "July 12–16".length}`);
+  });
+
+  it("does not duplicate rendered markup or read arbitrary, hidden, malformed or nested payloads", () => {
+    const data = JSON.stringify({ content: "<p>Stale</p>" });
+    const empty = mount(data);
+    const html = page([
+      mount(data, "<p>Current</p>"), mount("{"), mount('{"content":42}'),
+      empty.replace("content_module", "menu"), empty.replace('column-id="body"', 'column-id="footer"'),
+      empty.replace("vue-website-component-", "other-"), `<div hidden>${empty}</div>`,
+      `<div aria-hidden="true">${empty}</div>`, mount(JSON.stringify({ content: empty })),
+      mount(JSON.stringify({ content: "<p>Available</p>" })),
+    ].join(""));
+    for (const text of [prepareContent(html, "html").text!, prepareAndChunk(html, "html").fullText]) {
+      assert.doesNotMatch(text, /Stale/);
+      assert.match(text, /First[\s\S]*Current[\s\S]*Available[\s\S]*Last/);
+    }
+  });
+
+  it("finds repeated cards in a module and keeps chunks anchored to the converted text", () => {
+    const body = /<body[^>]*>([\s\S]*)<\/body>/.exec(cardsHtml)![1];
+    const r = prepareAndChunk(page(mount(JSON.stringify({ content: body }))), "html", { chunkSize: 400 });
+    assert.equal(r.structural, true);
+    assert.equal(r.cardCount, 12);
+    assert.ok(r.chunks.length > 1);
+    assert.ok(r.chunks.every(c => r.fullText.slice(c.start, c.end) === c.text));
+    assert.equal(r.fullText.match(/Program 01 Alpha/g)?.length, 1);
+  });
+});
+
 describe("markdown prep", () => {
   it("keeps readable image labels and normal links without spending the text budget on data URLs", () => {
     const data = "data:image/png;base64," + "A".repeat(70_000);
