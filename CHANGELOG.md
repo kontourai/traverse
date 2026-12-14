@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.0](https://github.com/kontourai/traverse/compare/v5.0.9...v5.1.0) (2026-12-14)
+
+
+### Features
+
+* isolate unique source sections and recommend bounded response limits ([#252](https://github.com/kontourai/traverse/issues/252)) ([20d006e](https://github.com/kontourai/traverse/commit/20d006ec0b4b363e85fe2ff68bfd013c30746812))
+
 ## [5.0.9](https://github.com/kontourai/traverse/compare/v5.0.8...v5.0.9) (2026-12-14)
 
 
