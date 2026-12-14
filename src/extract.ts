@@ -894,6 +894,17 @@ function normalizeChunkProposals(
       }
     }
 
+    // A custom provider can return the declared path plus row positions
+    // directly. Validate them before occurrence allocation or deduplication:
+    // losing an outer position can attach a value to a different record.
+    if (pathIndices !== undefined || candidate.pathIndices !== undefined) {
+      pathIndices = rowPositions(fieldPath, effectiveFieldPath, pathIndices, candidate.pathIndices);
+      if (!pathIndices) {
+        warnings.push(`dropped proposal for "${effectiveFieldPath}": invalid pathIndices`);
+        continue;
+      }
+    }
+
     const extractor = typeof candidate.extractor === "string" ? candidate.extractor.trim() : "";
     if (!extractor) {
       warnings.push(`dropped proposal for "${effectiveFieldPath}": missing extractor identity`);
@@ -1079,6 +1090,29 @@ function stableValue(value: unknown, seen = new WeakSet<object>()): unknown {
       return ["object", Object.keys(record).sort().map((key) => [key, stableValue(record[key], seen)])];
     }
   }
+}
+
+/** Inline paths may omit trailing indices, never leading or intermediate ones. */
+function rowPositions(
+  path: string,
+  declared: string,
+  inline: number[] | undefined,
+  explicit: unknown,
+): number[] | undefined {
+  const gap = path.indexOf("[]");
+  if (inline && gap !== -1 && /\[\d+\]/.test(path.slice(gap))) return;
+  if (explicit === undefined) return inline?.every(Number.isSafeInteger) ? inline : undefined;
+
+  const depth = declared.split("[]").length - 1;
+  if (!depth || !Array.isArray(explicit) || explicit.length !== depth) return;
+  if (inline && inline.length !== depth) return;
+  const positions: number[] = [];
+  for (let i = 0; i < depth; i++) {
+    const n = explicit[i];
+    if (!Number.isSafeInteger(n) || n < 0 || (inline && inline[i] !== n)) return;
+    positions.push(n === 0 ? 0 : n);
+  }
+  return positions;
 }
 
 /**
