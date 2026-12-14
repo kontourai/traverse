@@ -116,6 +116,32 @@ describe("markdown prep keeps an article's own header/footer/aside, and names al
     });
   }
 
+  it("recovers the public main landmark of a Web Forms page before structural and whole-page prep", () => {
+    const html = `<html><body><form method="POST"><input type="hidden" name="__VIEWSTATE" value="private-state">
+      <p>Account controls</p><div role="main"><nav>Site navigation</nav><h1>Open hours</h1>
+      <ul>${cards}</ul></div><button>Sign in</button></form></body></html>`;
+    const result = prepareAndChunk(html, "html");
+    assert.equal(result.structural, true);
+    for (const text of [htmlToMarkdown(html), prepareContent(html, "html").text!, result.fullText]) {
+      assert.match(text, /Open hours/);
+      assert.match(text, /Program 4/);
+      assert.doesNotMatch(text, /private-state|Site navigation|Account controls|Sign in/);
+    }
+    assert.match(result.warnings.join(" "), /Account controls/);
+  });
+
+  it("leaves ordinary forms, hidden content, multiple landmarks and interactive forms out", () => {
+    const state = '<input type="hidden" name="__VIEWSTATE">';
+    const main = '<main>Account info</main>';
+    for (const body of [main, state + main + main, state + '<div hidden>' + main + '</div>',
+      state + '<textarea role="main">Draft</textarea>', state + '<main contenteditable>Draft</main>',
+      state + '<main>Account info<textarea>Draft</textarea></main>']) {
+      const html = `<html><body><p>Welcome</p><form method="post">${body}</form></body></html>`;
+      assert.equal(htmlToMarkdown(html), "Welcome");
+      assert.equal(prepareAndChunk(html, "html").fullText, "Welcome");
+    }
+  });
+
   it("removes and names a <form> even inside an article", () => {
     const r = prepareAndChunk(`<!DOCTYPE html><html><body><article><p>Role body.</p><form><p>Subscribe for alerts</p><button>Go</button></form></article></body></html>`, "html");
     assert.ok(!r.fullText.includes("Subscribe for alerts"), r.fullText);

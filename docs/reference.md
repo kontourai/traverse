@@ -133,6 +133,17 @@ other columns, invalid JSON and nested payloads. The text path is unchanged.
 Citations point to the resulting Markdown. The source snapshot retains
 the original attributes.
 
+## Web Forms pages
+
+Preparation version 6 recovers the main content of a page wrapped in an
+ASP.NET Web Forms postback. Markdown preparation looks for a POST form
+directly under `body` with a hidden `__VIEWSTATE` input and exactly one
+`main` or `role="main"` descendant. It moves that landmark outside the form
+before normal pruning. A landmark inside hidden or navigation markup, or
+one containing form controls or editable content, stays inside the discarded
+form. Both whole-page and structural preparation use the recovered content.
+The source snapshot and the plain text path are unchanged.
+
 ## Core helpers
 
 All from `@kontourai/traverse`:
