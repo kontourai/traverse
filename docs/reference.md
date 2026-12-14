@@ -144,6 +144,13 @@ one containing form controls or editable content, stays inside the discarded
 form. Both whole-page and structural preparation use the recovered content.
 The source snapshot and the plain text path are unchanged.
 
+From version 7, an OpenCities feedback panel can share the main landmark
+with a public article. Before checking for controls, Markdown preparation
+removes each `div.se-form-container > div.sc-feedback-form` containing a
+control and substitutes a generic omission notice in the discarded form.
+Feedback answers stay out of the prepared text and the pruning warning.
+A control elsewhere in the landmark still prevents recovery.
+
 ## Core helpers
 
 All from `@kontourai/traverse`:

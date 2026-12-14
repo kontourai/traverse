@@ -136,8 +136,11 @@ footers, newsletter asides) and are removed along with `nav`, `form` and
 form. Before pruning, version 6 lifts a single read-only main landmark out
 of a body-level POST form containing a hidden `__VIEWSTATE` input. This keeps
 the directory available for chunking while the surrounding form is removed.
+Version 7 isolates an OpenCities feedback panel before testing whether
+the landmark is read-only. A control outside that panel still blocks recovery.
 Each removal is quoted in a `markdown prep pruned …` warning with the same
-bound and classification.
+bound and classification. For an isolated feedback panel the warning uses
+a generic omission notice to avoid quoting answers.
 Scripts, styles and other elements without page text are removed without a
 warning. Markdown prep therefore never drops page text silently; the legacy
 `prep: "text"` regex strip is unchanged.

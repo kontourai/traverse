@@ -36,6 +36,10 @@ export const preparationInputs: Record<string, { content: string; contentType: C
     content: '<p><img src="data:image/png;base64,AA==" alt="East entrance"> closes at 6 pm.</p>',
     contentType: "html",
   },
+  "html-webforms-feedback": {
+    content: '<html><body><form method="post"><input type="hidden" name="__VIEWSTATE"><main><h1>Library</h1><div class="se-form-container"><div class="sc-feedback-form"><textarea>Comment</textarea></div></div></main></form></body></html>',
+    contentType: "html",
+  },
   "html-webforms": {
     content: '<html><body><form method="post"><input type="hidden" name="__VIEWSTATE"><main><h1>Library</h1><p>Open Saturdays</p></main></form></body></html>',
     contentType: "html",

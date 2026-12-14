@@ -383,7 +383,16 @@ function recoverWebFormsMain(document: ReturnType<typeof parseHTML>["document"])
     const main = mains[0];
     if (main.closest('[hidden], [aria-hidden="true" i], template, noscript, nav, header, footer, aside')) continue;
     const interactive = 'input, select, button, textarea, form, [contenteditable]';
-    if (main.matches(interactive) || main.querySelector(interactive)) continue;
+    if (main.matches(interactive)) continue;
+    // OpenCities appends a feedback widget to the same landmark as the
+    // public article. Do not carry its questions or answers into excerpts
+    // or pruning warnings. Any other interactive content still blocks recovery.
+    for (const panel of main.querySelectorAll('div.se-form-container > div.sc-feedback-form')) {
+      if (!panel.querySelector(interactive)) continue;
+      panel.remove();
+      form.append(document.createTextNode(" [feedback form omitted] "));
+    }
+    if (main.querySelector(interactive)) continue;
     form.before(main);
   }
 }

@@ -130,6 +130,26 @@ describe("markdown prep keeps an article's own header/footer/aside, and names al
     assert.match(result.warnings.join(" "), /Account controls/);
   });
 
+  it("isolates a municipal feedback panel without keeping other forms or quoting the response", () => {
+    const panel = '<div class="se-form-container"><div class="sc-feedback-form sc-form"><label>Rate this page</label><textarea>Private answer</textarea><input type="submit"></div></div>';
+    const page = (extra: string) => `<html><body><form method="post"><input type="hidden" name="__VIEWSTATE">
+      <div role="main"><h1>Open hours</h1><ul>${cards}</ul>${panel}${extra}</div></form></body></html>`;
+    const html = page("");
+    const result = prepareAndChunk(html, "html");
+    assert.equal(result.structural, true);
+    for (const text of [htmlToMarkdown(html), prepareContent(html, "html").text!, result.fullText]) {
+      assert.match(text, /Program 4/);
+      assert.doesNotMatch(text, /Private answer|Rate this page|feedback form omitted/);
+    }
+    assert.match(result.warnings.join(" "), /feedback form omitted/);
+    assert.doesNotMatch(result.warnings.join(" "), /Private answer|Rate this page/);
+    for (const blocked of [page('<input type="text">'), html.replace("sc-feedback-form", "contact-form"),
+      html.replace("se-form-container", "other"), html.replace("__VIEWSTATE", "other")]) {
+      assert.doesNotMatch(htmlToMarkdown(blocked), /Program 4/);
+      assert.doesNotMatch(prepareAndChunk(blocked, "html").fullText, /Program 4/);
+    }
+  });
+
   it("leaves ordinary forms, hidden content, multiple landmarks and interactive forms out", () => {
     const state = '<input type="hidden" name="__VIEWSTATE">';
     const main = '<main>Account info</main>';
