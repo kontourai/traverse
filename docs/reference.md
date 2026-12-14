@@ -263,3 +263,20 @@ kinds are `timeout`, `network`, `http-error`, `robots-denied`,
 - **Relay.** `@kontourai/traverse/relay` accepts any Relay `ModelRuntime`.
   Routing, budgets, fallbacks, and receipts belong to the runtime; Traverse
   keeps the prompt, tool schema, parsing, and provenance rules.
+
+## Isolating sections and sizing responses
+
+Call `uniqueSection(fullText, title)` on prepared text to locate a single ATX
+heading. It matches the full title ignoring case and whitespace. A repeated
+label, including a plain line with the same text, makes the result undefined.
+The returned text starts at the heading and stops before the next heading of
+any depth. The half-open offsets index the original JavaScript string. Check
+the contents and the source identity separately before extracting fields.
+
+`recommendResponseLimit(limits, history)` returns a suggestion in an ascending
+list of allowed output token ceilings. Supply newest-first observations for
+one source, model and schema. A provider cutoff suggests the next step. Three
+complete readings with peaks at most 40% of the same ceiling suggest one step
+down. Mark overrides with `manual` to resume from a successful measured peak.
+An empty history starts at the lowest limit. Calling this function never
+changes runtime settings, repeats a request or alters extraction results.
