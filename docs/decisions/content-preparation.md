@@ -131,9 +131,13 @@ prep, structural or whole-page: `header`, `footer` and `aside` inside an
 `article` belong to that article and are kept (and Turndown keeps them too,
 even when a card is converted on its own). Everywhere else, including inside
 `main` outside any article, they are page chrome (breadcrumbs, related-item
-footers, newsletter asides) and are removed, as are every `nav`, `form` and
-`noscript`; each removal is quoted in a `markdown prep pruned …` warning with
-the same bound and classification.
+footers, newsletter asides) and are removed along with `nav`, `form` and
+`noscript`. A Web Forms page can wrap its entire directory in a postback
+form. Before pruning, version 6 lifts a single read-only main landmark out
+of a body-level POST form containing a hidden `__VIEWSTATE` input. This keeps
+the directory available for chunking while the surrounding form is removed.
+Each removal is quoted in a `markdown prep pruned …` warning with the same
+bound and classification.
 Scripts, styles and other elements without page text are removed without a
 warning. Markdown prep therefore never drops page text silently; the legacy
 `prep: "text"` regex strip is unchanged.

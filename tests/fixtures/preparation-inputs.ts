@@ -36,6 +36,10 @@ export const preparationInputs: Record<string, { content: string; contentType: C
     content: '<p><img src="data:image/png;base64,AA==" alt="East entrance"> closes at 6 pm.</p>',
     contentType: "html",
   },
+  "html-webforms": {
+    content: '<html><body><form method="post"><input type="hidden" name="__VIEWSTATE"><main><h1>Library</h1><p>Open Saturdays</p></main></form></body></html>',
+    contentType: "html",
+  },
   "html-body-module": {
     content: `<html><body><div id="vue-website-component-12" data-component-type="content_module" data-column-id="body" data-options="{&quot;content&quot;:&quot;&lt;h2&gt;July hours&lt;/h2&gt;&lt;p&gt;Open 9am to 4pm&lt;/p&gt;&quot;}"></div></body></html>`,
     contentType: "html",

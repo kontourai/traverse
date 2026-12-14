@@ -372,9 +372,26 @@ function expandBodyModules(document: ReturnType<typeof parseHTML>["document"]): 
   }
 }
 
+// ASP.NET Web Forms can put a whole document inside the postback form.
+// Lift only a single read-only main landmark. Leave the form in place so
+// normal pruning still reports discarded text and strips its state.
+function recoverWebFormsMain(document: ReturnType<typeof parseHTML>["document"]): void {
+  for (const form of document.querySelectorAll('body > form[method="post" i]')) {
+    if (!form.querySelector('input[type="hidden" i][name="__VIEWSTATE"]')) continue;
+    const mains = form.querySelectorAll('main, [role="main" i]');
+    if (mains.length !== 1) continue;
+    const main = mains[0];
+    if (main.closest('[hidden], [aria-hidden="true" i], template, noscript, nav, header, footer, aside')) continue;
+    const interactive = 'input, select, button, textarea, form, [contenteditable]';
+    if (main.matches(interactive) || main.querySelector(interactive)) continue;
+    form.before(main);
+  }
+}
+
 export function parseAndPruneWithNotes(html: string): { document: ReturnType<typeof parseHTML>["document"]; pruned: string[] } {
   const { document } = parseHTML(html);
   expandBodyModules(document);
+  recoverWebFormsMain(document);
   const pruned = pruneMarkdownNoise(document);
   return { document, pruned };
 }
