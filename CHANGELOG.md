@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.7](https://github.com/kontourai/traverse/compare/v5.0.6...v5.0.7) (2026-12-14)
+
+
+### Fixes
+
+* recover read-only main content inside Web Forms pages ([#246](https://github.com/kontourai/traverse/issues/246)) ([7d3a369](https://github.com/kontourai/traverse/commit/7d3a3699dec3703328568956eb70bd0c5f88d4dd))
+
 ## [5.0.6](https://github.com/kontourai/traverse/compare/v5.0.5...v5.0.6) (2026-12-13)
 
 
