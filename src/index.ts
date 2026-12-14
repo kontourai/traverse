@@ -155,3 +155,6 @@ export type {
   ImageExtractedText,
   ImageTextExtractor,
 } from "./types.js";
+
+export { uniqueSection } from "./section.js";
+export { recommendResponseLimit, type ResponseObservation } from "./response-limit.js";
