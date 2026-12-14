@@ -210,6 +210,50 @@ describe("extract()", () => {
       assert.equal(result.warnings, undefined);
     });
 
+    const nestedPath = "groups[].rows[].name";
+    const nested = (rows: ExtractionProposal[]) => extract({
+      content: "Beginner Bouldering Session",
+      contentType: "text",
+      sourceRef: "ref",
+      targetSchema: [{ path: nestedPath, type: "string" }, { path: "title", type: "string" }],
+      provider: createMockExtractionProvider(output(rows)),
+    });
+
+    it("keeps custom provider row positions through normalization, deduplication and replay", async () => {
+      const first = [2, 0];
+      const result = await nested([
+        proposal({ fieldPath: nestedPath, pathIndices: first }),
+        proposal({ fieldPath: nestedPath, pathIndices: [3, 0] }),
+        proposal({ fieldPath: "groups[2].rows[0].name" }),
+      ]);
+      first[0] = 9;
+      assert.deepEqual(result.proposals.map(p => p.pathIndices), [[2, 0], [3, 0]]);
+      assert.match(result.warnings?.[0] ?? "", /dropped 1 duplicate proposal/);
+      const replay = await nested(result.proposals);
+      assert.deepEqual(replay.proposals.map(p => p.pathIndices), [[2, 0], [3, 0]]);
+    });
+
+    it("rejects missing outer positions, unsafe indices and conflicting representations", async () => {
+      const bad: ExtractionProposal[] = [
+        proposal({ fieldPath: "groups[].rows[1].name" }),
+        proposal({ fieldPath: "groups[9007199254740993].rows[1].name" }),
+        proposal({ fieldPath: "groups[1].rows[2].name", pathIndices: [1, 3] }),
+        proposal({ fieldPath: "title", pathIndices: [0] }),
+        ...[[], [0], [0, 0, 1], [1, -1], [0, 1.5], [0, 2 ** 53], new Array<number>(2), null, "12"]
+          .map(pathIndices => proposal({ fieldPath: nestedPath, pathIndices: pathIndices as number[] })),
+      ];
+      const result = await nested([...bad, proposal({ fieldPath: nestedPath, pathIndices: [4, 1] })]);
+      assert.deepEqual(result.proposals.map(p => p.pathIndices), [[4, 1]]);
+      assert.equal(result.warnings?.filter(w => w.includes("invalid pathIndices")).length, bad.length);
+      assert.equal(result.proposals[0].provenance.locator, "chars:0-27");
+    });
+
+    it("keeps a legacy outer index when trailing rows are unnumbered", async () => {
+      const result = await nested([proposal({ fieldPath: "groups[1].rows[].name" })]);
+      assert.deepEqual(result.proposals.map(p => p.pathIndices), [[1]]);
+      assert.equal(result.warnings, undefined);
+    });
+
     it("drops a proposal whose normalized fieldPath still doesn't match the schema, with a warning", async () => {
       const provider = createMockExtractionProvider(
         output([proposal({ fieldPath: "notDeclared[0].startDate" })]),

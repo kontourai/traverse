@@ -397,6 +397,14 @@ unambiguous, so `extract()` **normalizes it rather than dropping it**:
   (outermost-first) source order — `"a[2].b[0].c"` yields `pathIndices: [2, 0]`.
   This is silent on the happy path (no warning) — it is supported input, not a
   defect.
+- Custom providers can return the declared `fieldPath` and an explicit
+  `pathIndices` array with one non-negative safe integer per `[]`. Extraction
+  copies the positions before deduplication. If both representations are
+  supplied they must agree. Invalid positions produce a warning and the
+  proposal is dropped before it can consume a citation.
+- Inline indices must start at the outermost level. A legacy path like
+  `a[2].b[].c` retains the outer position. A path like `a[].b[2].c` loses
+  the parent identity and is rejected.
 - Use `pathIndices` to regroup proposals that came from the same source array
   item, e.g. multiple `"schedules[].*"` proposals that all carry
   `pathIndices: [0]` came from the same `schedules[0]` entry.

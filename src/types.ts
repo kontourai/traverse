@@ -161,15 +161,12 @@ export interface ExtractionProposal {
    */
   occurrenceHint?: number;
   /**
-   * Present ONLY when `fieldPath` was recovered by normalizing an indexed
-   * source path (e.g. "schedules[0].startDate" -> "schedules[].startDate")
-   * against a declared array path in `targetSchema`. Holds the stripped
-   * index for each `[n]` segment, in left-to-right (outermost-first) source
-   * order — e.g. "a[2].b[0].c" -> `pathIndices: [2, 0]`. Absent whenever
-   * `fieldPath` matched the schema as-is (no normalization occurred).
-   * Consumers use this to group/re-associate proposals that came from the
-   * same array item (e.g. multiple `schedules[].*` proposals originating
-   * from the same source `schedules[N]`).
+   * Zero-based source array positions, outermost first. Providers may
+   * send a declared array path with one non-negative safe integer per
+   * `[]`, or encode the positions in the path itself. For example,
+   * `a[].b[].c` with `[2, 0]` and `a[2].b[0].c` identify the same row.
+   * Legacy inline paths may leave trailing levels unnumbered. A path
+   * with no positions has no `pathIndices` in the normalized proposal.
    */
   pathIndices?: number[];
   /**

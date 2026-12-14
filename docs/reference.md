@@ -103,7 +103,7 @@ Optional input:
 | `provenance.occurrence` | How the excerpt's exact occurrence was chosen, and whether it was ambiguous. |
 | `extractor` | The provider identity, for example `anthropic-extraction-provider:claude-sonnet-4-6`. |
 | `confidence` | Optional provider self-report, clamped to `0..1`. Not calibrated. |
-| `pathIndices` | Zero-based array positions, outermost first. Strict tools keep the declared path and send one index per `[]` in a separate array. For example, `items[].rows[].title` with `[2, 0]` identifies the same row as `items[2].rows[0].title`. An invalid index or the wrong number of positions drops the tool item. Older answers without positions still read as unindexed. |
+| `pathIndices` | Zero-based array positions, outermost first. Strict tools and custom providers can use the declared path and send one non-negative safe integer per `[]` in a separate array. For example, `items[].rows[].title` with `[2, 0]` identifies the same row as `items[2].rows[0].title`. Invalid or conflicting positions drop the proposal with a warning before citation allocation. Inline paths can leave trailing levels unnumbered, as in `items[2].rows[].title`. An inline index after an unnumbered level is ambiguous and gets dropped. Older answers without positions still read as unindexed. |
 | `inferenceType`, `valueType`, `enumValues` | Copied from the matching schema field. |
 | `evidenceMatch` | Deterministic `schema`, `valueInExcerpt`, and `tokenBoundary` checks. |
 | `producedBy` | The model that served this proposal's own provider call. |
