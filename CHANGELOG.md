@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.8](https://github.com/kontourai/traverse/compare/v5.0.7...v5.0.8) (2026-12-14)
+
+
+### Fixes
+
+* isolate feedback panels from public Web Forms articles ([#248](https://github.com/kontourai/traverse/issues/248)) ([a09e57f](https://github.com/kontourai/traverse/commit/a09e57f7701093dbb4ff659cdac3d9ea49450fa5))
+
 ## [5.0.7](https://github.com/kontourai/traverse/compare/v5.0.6...v5.0.7) (2026-12-14)
 
 
