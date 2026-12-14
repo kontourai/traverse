@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.0.9](https://github.com/kontourai/traverse/compare/v5.0.8...v5.0.9) (2026-12-14)
+
+
+### Fixes
+
+* preserve custom provider row positions and reject ambiguous array paths ([#250](https://github.com/kontourai/traverse/issues/250)) ([c8d78b1](https://github.com/kontourai/traverse/commit/c8d78b1b8d9c065bdae908db83c77d87cae846f9))
+
 ## [5.0.8](https://github.com/kontourai/traverse/compare/v5.0.7...v5.0.8) (2026-12-14)
 
 
