@@ -1,3 +1,4 @@
+import { preparationInputs } from "./fixtures/preparation-inputs.js";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { extract, htmlToMarkdown, prepareAndChunk, prepareContent, serializePortableExtractionResult } from "../src/index.js";
@@ -147,6 +148,34 @@ describe("markdown prep keeps an article's own header/footer/aside, and names al
       html.replace("se-form-container", "other"), html.replace("__VIEWSTATE", "other")]) {
       assert.doesNotMatch(htmlToMarkdown(blocked), /Program 4/);
       assert.doesNotMatch(prepareAndChunk(blocked, "html").fullText, /Program 4/);
+    }
+  });
+
+  it("keeps a public DNN accordion in source order and discards the surrounding postback", () => {
+    const source = String(preparationInputs["html-public-pane"].content);
+    const html = source.replace("</form>", '<input name="email" value="private-email"></form>');
+    for (const text of [htmlToMarkdown(html), prepareAndChunk(html, "html").fullText]) {
+      assert.match(text, /## Library hours[\s\S]*Saturday[\s\S]*10 AM to noon/);
+      assert.doesNotMatch(text, /private/);
+    }
+    const list = prepareAndChunk(html.replace("10 AM to noon", '<ul>' + cards + '</ul>'), "html");
+    assert.equal(list.structural, true);
+    assert.match(list.fullText, /Library hours[\s\S]*Program 4/);
+    assert.doesNotMatch(list.fullText, /private/);
+    for (const unsafe of [
+      html.replace("logged-out", "logged-in"), html.replace("__VIEWSTATE", "other"),
+      html.replace("post", "get"), html.replace("DNNModuleContent", "other"),
+      html.replace("skin", "skin logged-in"), html.replace('class="skin', 'hidden class="skin'),
+      html.replace("10 AM", "<textarea>Draft</textarea>"), html.replace("10 AM", "<input>"),
+      html.replace("10 AM", "<div contenteditable>Draft</div>"),
+      html.replace("10 AM", "<div aria-hidden='true'>Draft</div>"),
+      html.replace('type="button"', 'type="submit"'), html.replace("#hours", "#wrong"),
+      html.replace('aria-controls="hours"', 'aria-controls="other"'),
+      html.replace("</form>", '<div id="dnn_contentPane"></div></form>'),
+      html.replace("</form>", "<main>Other</main></form>"),
+    ]) {
+      assert.doesNotMatch(htmlToMarkdown(unsafe), /Library hours|Draft/);
+      assert.doesNotMatch(prepareAndChunk(unsafe, "html").fullText, /Library hours|Draft/);
     }
   });
 

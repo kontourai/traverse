@@ -40,6 +40,10 @@ export const preparationInputs: Record<string, { content: string; contentType: C
     content: '<html><body><form method="post"><input type="hidden" name="__VIEWSTATE"><main><h1>Library</h1><div class="se-form-container"><div class="sc-feedback-form"><textarea>Comment</textarea></div></div></main></form></body></html>',
     contentType: "html",
   },
+  "html-public-pane": {
+    content: '<html><body><form method="post"><input type="hidden" name="__VIEWSTATE" value="private-state"><div class="skin logged-out"><div id="dnn_contentPane" class="contentPane"><div class="DnnModule"><div class="DNNModuleContent"><h2>Library hours</h2><button type="button" data-toggle="collapse" data-target="#hours" aria-controls="hours">Saturday</button><div id="hours" class="collapse">10 AM to noon</div></div></div></div></div></form></body></html>',
+    contentType: "html",
+  },
   "html-webforms": {
     content: '<html><body><form method="post"><input type="hidden" name="__VIEWSTATE"><main><h1>Library</h1><p>Open Saturdays</p></main></form></body></html>',
     contentType: "html",
