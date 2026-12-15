@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.2](https://github.com/kontourai/traverse/compare/v5.1.1...v5.1.2) (2026-12-15)
+
+
+### Fixes
+
+* detect loader-only app roots before extracting hidden fallback text ([#256](https://github.com/kontourai/traverse/issues/256)) ([4d11271](https://github.com/kontourai/traverse/commit/4d11271da3daea7811e1fa9e704bf35eaa30ffe1))
+
 ## [5.1.1](https://github.com/kontourai/traverse/compare/v5.1.0...v5.1.1) (2026-12-15)
 
 
