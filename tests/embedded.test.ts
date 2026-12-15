@@ -193,6 +193,28 @@ describe("detectJsShell — heuristic", () => {
     assert.match(warning, /scripts \d+\.\d%/);
   });
 
+  it("recognizes an external app bundle with only a loader and hidden fallback text", () => {
+    const shell = (mount: string, script = '<script src="main.js" type="module"></script>') =>
+      `<html><body><div hidden>Widget failed to load.</div><div data-state="${"x".repeat(5000)}"></div>` +
+      `<app-root>${mount}</app-root>${script}</body></html>`;
+    const loader = '<div id="site-loader"><div class="spinner-border"></div></div>';
+    const prepared = "Widget failed to load.";
+    for (const mount of ["", loader]) {
+      const html = shell(mount);
+      assert.ok(detectJsShell(html, prepared, false).warning?.startsWith(SHELL_WARNING_CODE + ":"));
+      assert.ok(detectJsShell(html, prepared, true).warning?.startsWith(SHELL_WARNING_CODE_EMBEDDED + ":"));
+      assert.ok(prepareContent(html, "html").warnings?.some(w => w.startsWith(SHELL_WARNING_CODE + ":")));
+    }
+    for (const html of [
+      shell(loader + "<span>Available now</span>"),
+      shell(loader + '<img src="product.jpg">'),
+      shell("<div></div>"),
+      shell(loader, ""),
+      shell("<app-root></app-root>"),
+    ]) assert.equal(detectJsShell(html, prepared, false).warning, undefined);
+    assert.equal(detectJsShell(shell(loader), "a".repeat(SHELL_PREPARED_TEXT_FLOOR), false).warning, undefined);
+  });
+
   it("downgrades to the embedded-state code when a shell carries harvestable state", () => {
     const html = fixture("js-shell-next.html");
     const prepared = prepareContent(html, "html").text ?? "";

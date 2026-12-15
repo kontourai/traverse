@@ -186,6 +186,13 @@ All from `@kontourai/traverse`:
 | `unsupportedProviderCapability(input)` | The first required capability the input's provider does not declare, or `undefined`. A provider without a `capabilities` declaration is not checked. |
 | `EXTRACTION_CONFORMANCE_CAPABILITIES` | The capability declaration the bundled adapters use. |
 
+For pages with very little prepared text relative to the HTML, `detectJsShell()`
+also checks for a single `<app-root>` with an external script. An empty mount
+or one containing only empty loader elements can trigger a render warning,
+even when hidden error text appears elsewhere. Text or media inside that
+mount rules out this signal. Usable embedded state still produces the separate
+embedded-state warning, which skips the automatic browser retry.
+
 ## Provider contract
 
 A provider is any object with this shape:

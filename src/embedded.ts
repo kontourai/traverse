@@ -24,7 +24,7 @@
  * 2. JS-SHELL DETECTION (machine-actionable warning). {@link detectJsShell}
  *    flags pages whose prepared text is suspiciously small relative to the raw
  *    HTML AND that look script-dominated or have an empty client-render mount
- *    (`<div id="root"></div>` / `#__next` / `#app`). The warning carries a STABLE
+ *    (`#root`, `#__next`, `#app`, or a loader-only `app-root`). The warning carries a STABLE
  *    code plus the ratio numbers so a downstream pipeline can auto-retry with a
  *    browser render. False-positive discipline: a content-rich page never trips
  *    the heuristic because the ABSOLUTE prepared-text floor gates it even when the
@@ -331,6 +331,30 @@ function hasEmptyRootMount(html: string): boolean {
   return re.test(html);
 }
 
+// Some apps bootstrap from external scripts and state in data attributes.
+// The HTML can be large while the only prepared text is hidden error copy.
+// Look inside the mount so an unrelated spinner cannot trigger a render.
+function hasUnrenderedAppRoot(html: string): boolean {
+  if (!/<app-root[\s>]/i.test(html)) return false;
+  try {
+    const { document } = parseHTML(html);
+    const roots = document.querySelectorAll("app-root");
+    if (roots.length !== 1 || !document.querySelector("script[src]")) return false;
+    const root = roots[0];
+    if (root.textContent?.trim()) return false;
+    const children = root.querySelectorAll("*");
+    if (!children.length) return true;
+    let loading = false;
+    for (const child of children) {
+      if (child.localName !== "div" && child.localName !== "span") return false;
+      if (/\b(?:loader|loading|spinner)\b/i.test(child.id + " " + child.className)) loading = true;
+    }
+    return loading;
+  } catch {
+    return false;
+  }
+}
+
 /** Signals behind a shell verdict — exposed for callers/tests to reason about. */
 export interface ShellSignals {
   rawHtmlChars: number;
@@ -360,9 +384,8 @@ export function detectJsShell(
   const scriptChars = totalScriptChars(html);
   const textRatio = rawHtmlChars > 0 ? preparedTextChars / rawHtmlChars : 1;
   const scriptRatio = rawHtmlChars > 0 ? scriptChars / rawHtmlChars : 0;
-  const emptyRootMount = hasEmptyRootMount(html);
-
   const smallText = preparedTextChars < SHELL_PREPARED_TEXT_FLOOR && textRatio < SHELL_TEXT_RATIO_MAX;
+  const emptyRootMount = hasEmptyRootMount(html) || (smallText && hasUnrenderedAppRoot(html));
   const structuralShellSignal = scriptRatio >= SHELL_SCRIPT_RATIO_MIN || emptyRootMount;
   const suspected = smallText && structuralShellSignal;
 
