@@ -151,6 +151,14 @@ control and substitutes a generic omission notice in the discarded form.
 Feedback answers stay out of the prepared text and the pruning warning.
 A control elsewhere in the landmark still prevents recovery.
 
+Version 8 also recognizes a single DNN content pane when the Web Forms
+wrapper has no main landmark. The pane must be directly inside a logged-out
+skin under the form and contain a DNN module. Hidden or editable markup
+and form fields prevent recovery. A non-submitting collapse button can
+supply a heading when its target and ARIA controls both identify the
+following panel. Preparation reads the existing markup without activating
+controls or fetching additional content.
+
 ## Core helpers
 
 All from `@kontourai/traverse`:

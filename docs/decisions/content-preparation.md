@@ -138,6 +138,11 @@ of a body-level POST form containing a hidden `__VIEWSTATE` input. This keeps
 the directory available for chunking while the surrounding form is removed.
 Version 7 isolates an OpenCities feedback panel before testing whether
 the landmark is read-only. A control outside that panel still blocks recovery.
+Version 8 handles a Web Forms wrapper with no main landmark and one
+public DNN content pane. Require the logged-out skin and module hierarchy
+to avoid lifting arbitrary form text. A collapse button describing its
+adjacent panel provides the heading for the rows below it. Reject the pane
+if it contains another kind of control, editable markup or hidden fields.
 Each removal is quoted in a `markdown prep pruned …` warning with the same
 bound and classification. For an isolated feedback panel the warning uses
 a generic omission notice to avoid quoting answers.

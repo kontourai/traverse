@@ -372,6 +372,28 @@ function expandBodyModules(document: ReturnType<typeof parseHTML>["document"]): 
   }
 }
 
+// A logged-out DNN skin can use a content pane instead of a main
+// landmark. An accordion label is part of the content, but only when
+// the button identifies its adjacent, read-only panel. Never activate it.
+function publicContentPane(form: Element): Element | undefined {
+  const panes = form.querySelectorAll('[id="dnn_contentPane" i]');
+  if (panes.length !== 1) return;
+  const pane = panes[0];
+  if (!pane.matches("div.contentPane") || pane.parentElement?.parentElement !== form ||
+      !pane.parentElement.matches("div.skin.logged-out:not(.logged-in)") ||
+      !pane.querySelector(".DnnModule .DNNModuleContent") ||
+      pane.closest('[hidden], [aria-hidden="true" i], [contenteditable]') ||
+      pane.querySelector('input, select, textarea, form, [contenteditable], [hidden], [aria-hidden="true" i]')) return;
+  for (const button of pane.querySelectorAll("button")) {
+    const panel = button.nextElementSibling;
+    if (!button.matches('button[type="button" i][data-toggle="collapse"]:not([name]):not([value])') ||
+        !panel?.matches("div.collapse") || !panel.id ||
+        button.getAttribute("aria-controls") !== panel.id ||
+        button.getAttribute("data-target") !== "#" + panel.id) return;
+  }
+  return pane;
+}
+
 // ASP.NET Web Forms can put a whole document inside the postback form.
 // Lift only a single read-only main landmark. Leave the form in place so
 // normal pruning still reports discarded text and strips its state.
@@ -379,6 +401,11 @@ function recoverWebFormsMain(document: ReturnType<typeof parseHTML>["document"])
   for (const form of document.querySelectorAll('body > form[method="post" i]')) {
     if (!form.querySelector('input[type="hidden" i][name="__VIEWSTATE"]')) continue;
     const mains = form.querySelectorAll('main, [role="main" i]');
+    if (mains.length === 0) {
+      const pane = publicContentPane(form);
+      if (pane) form.before(pane);
+      continue;
+    }
     if (mains.length !== 1) continue;
     const main = mains[0];
     if (main.closest('[hidden], [aria-hidden="true" i], template, noscript, nav, header, footer, aside')) continue;
