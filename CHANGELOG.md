@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.1](https://github.com/kontourai/traverse/compare/v5.1.0...v5.1.1) (2026-12-15)
+
+
+### Fixes
+
+* recover read-only DNN accordions on public Web Forms pages ([#254](https://github.com/kontourai/traverse/issues/254)) ([b5d1080](https://github.com/kontourai/traverse/commit/b5d1080eaddd72af40957b03742df87b861c17e0))
+
 ## [5.1.0](https://github.com/kontourai/traverse/compare/v5.0.9...v5.1.0) (2026-12-14)
 
 
