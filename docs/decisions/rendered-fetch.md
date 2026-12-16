@@ -153,9 +153,11 @@ explicitly out of scope for this seam (see Non-goals).
 - `renderImpl` throwing maps to the existing `adapter-error` kind — mirrors
   the yt-dlp external-tool-failure precedent (`src/fetch/youtube.ts`)
   verbatim: "the external acquisition tool ran but failed".
-- `renderImpl` resolving with a `status` outside `[200, 300)` maps to the
-  existing `http-error` kind with that `status` — mirrors the direct-fetch
-  non-2xx branch.
+- Rendered and direct fetches return `http-error` with the original status
+  for unsuccessful responses and HTTP 202, 204, 205 or 206. These responses
+  can describe pending work, omit the representation or supply just a fragment.
+  Even plausible markup in them cannot establish a complete document.
+  Revalidation also ignores validators from previously stored incomplete responses.
 - `render: true` with no `renderImpl` configured maps to `invalid-config`
   (see decision 1).
 - Robots-denied still uses the existing `robots-denied` kind, checked before

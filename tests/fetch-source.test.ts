@@ -765,3 +765,35 @@ describe("fetchSource() — render escalation winner selection", () => {
     }
   });
 });
+
+describe("complete source responses", () => {
+  const url = "https://example.test/page";
+  for (const status of [202, 204, 205, 206]) {
+    it(`rejects HTTP ${status} from direct and rendered reads without issuing a snapshot`, async () => {
+      const body = "<article>Looks complete</article>";
+      const fetch = fakeFetch({ [url]: { status, body } });
+      const renderImpl = fakeRenderImpl({ [url]: { status, html: body } });
+      for (const render of [false, true]) {
+        const result = await fetchSource(cfg({ render }), fastOpts({ fetch, renderImpl }));
+        assert.equal(result.snapshot, undefined);
+        assert.equal(result.error?.kind, "http-error");
+        assert.equal(result.error?.status, status);
+      }
+      assert.equal(fetch.calls.length, 1);
+      assert.equal(renderImpl.calls.length, 1);
+    });
+  }
+
+  it("cannot revalidate a partial prior snapshot with a 304", async () => {
+    const store = createInMemorySnapshotStore();
+    await store.put({
+      sourceId: "src-1", url, fetchedAt: "2026-07-01T00:00:00.000Z",
+      status: 206, contentType: "html", body: "part", bodyHash: sha256Hex("part"), etag: '"v1"',
+    });
+    const fetch = fakeFetch({ [url]: { status: 304 } });
+    const result = await fetchSource(cfg({ revalidate: true }), fastOpts({ fetch, store }));
+    assert.equal(fetch.calls[0].headers["If-None-Match"], undefined);
+    assert.equal(result.snapshot, undefined);
+    assert.equal(result.error?.status, 304);
+  });
+});

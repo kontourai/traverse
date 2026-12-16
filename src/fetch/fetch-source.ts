@@ -293,6 +293,13 @@ async function loadRobots(
   return { rules };
 }
 
+// Accepted, no content, reset content and partial content cannot establish
+// a complete source document, even when the response contains plausible HTML.
+function canSupplyDocument(status: number): boolean {
+  return Number.isInteger(status) && status >= 200 && status < 300 &&
+    status !== 202 && status !== 204 && status !== 205 && status !== 206;
+}
+
 /**
  * Fetch a single source, honoring config (politeness, timeout, retries, robots,
  * redirects) and returning a `FetchResult`. Never throws.
@@ -581,7 +588,7 @@ async function fetchSourceAttempt(
     }
 
     const status = renderResult.status ?? 200;
-    if (status < 200 || status >= 300) {
+    if (!canSupplyDocument(status)) {
       return withWarnings(
         {
           error: {
@@ -617,6 +624,8 @@ async function fetchSourceAttempt(
     // unconditional fetch (with a warning) rather than propagate.
     try {
       prior = await opts.store.latest(config.id);
+      // Older stores may contain incomplete responses with valid validators.
+      if (prior && !canSupplyDocument(prior.status)) prior = undefined;
     } catch (err) {
       warnings.push(`revalidate: prior-snapshot lookup failed (${describeThrown(err)}); fetching unconditionally`);
       prior = undefined;
@@ -743,8 +752,7 @@ async function fetchSourceAttempt(
       continue;
     }
 
-    // non-2xx, non-3xx => typed http-error.
-    if (response.status < 200 || response.status >= 300) {
+    if (!canSupplyDocument(response.status)) {
       return withWarnings(
         { error: { kind: "http-error", status: response.status, message: `HTTP ${response.status} from ${currentUrl.href}` } },
         warnings,

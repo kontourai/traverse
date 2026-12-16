@@ -379,8 +379,8 @@ export interface RenderResult {
   finalUrl?: string;
   /**
    * An HTTP-like status the renderer observed, if any; defaults to `200`
-   * when absent. A value outside `[200,300)` maps to a typed `http-error`,
-   * mirroring the direct-fetch non-2xx branch.
+   * when absent. Non-2xx responses and incomplete document statuses
+   * (202, 204, 205, 206) map to a typed `http-error`, as in direct fetches.
    */
   status?: number;
   /** non-fatal notes from the renderer, merged into `FetchResult.warnings`. */
