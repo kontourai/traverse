@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.5](https://github.com/kontourai/traverse/compare/v5.1.4...v5.1.5) (2026-12-16)
+
+
+### Fixes
+
+* recheck robots after failed or partial lookups ([#263](https://github.com/kontourai/traverse/issues/263)) ([33f09b8](https://github.com/kontourai/traverse/commit/33f09b83e0052fdfc9272a9ed53eeb1ea1ef5229))
+
 ## [5.1.4](https://github.com/kontourai/traverse/compare/v5.1.3...v5.1.4) (2026-12-16)
 
 
