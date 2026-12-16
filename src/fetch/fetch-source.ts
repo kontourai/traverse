@@ -219,6 +219,12 @@ async function timedGet(
       redirect: "manual",
       signal: controller.signal,
     });
+    // A custom transport that follows redirects silently skips per-hop policy
+    // and would bind the body (even a 304) to the wrong resource.
+    if (response.redirected || (response.url && !isSameRequestResource(response.url, url))) {
+      controller.abort();
+      return { error: { kind: "invalid-config", message: "The fetch transport must return each redirect for manual handling" } };
+    }
     return { response };
   } catch (err) {
     if (timedOut || isAbortError(err)) {
@@ -720,6 +726,17 @@ async function fetchSourceAttempt(
           { error: { kind: "invalid-url", message: `redirect to invalid URL "${location}" from ${currentUrl.href}` } },
           warnings,
         );
+      }
+      if (next.protocol !== "https:" && (currentUrl.protocol === "https:" || next.protocol !== "http:") ||
+          next.username || next.password) {
+        return withWarnings({ error: { kind: "invalid-url", message: "Unsafe redirect destination" } }, warnings);
+      }
+      // Do not restore custom headers on a later hop back to the original
+      // origin. Validators are separately scoped to the exact prior URL.
+      if (currentUrl.origin !== next.origin) {
+        for (const name of Object.keys(baseHeaders)) {
+          if (!["accept", "accept-language", "user-agent"].includes(name.toLowerCase())) delete baseHeaders[name];
+        }
       }
       redirects.push(currentUrl.href);
       currentUrl = next;

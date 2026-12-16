@@ -295,6 +295,48 @@ describe("fetchSource() — redirects", () => {
     assert.equal(result.snapshot!.url, "https://example.test/b");
   });
 
+  it("refuses a transport that reports an unobserved hop before reading the body", async () => {
+    for (const metadata of [{ redirected: true }, { url: "https://other.test/final" }]) {
+      let calls = 0;
+      const result = await fetchSource(cfg(), fastOpts({ fetch: async () => {
+        calls++;
+        return { ...metadata, status: 200, headers: new Headers(), text: async () => assert.fail("unexpected body read") };
+      }}));
+      assert.equal(result.error?.kind, "invalid-config");
+      assert.equal(result.snapshot, undefined);
+      assert.equal(calls, 1);
+    }
+  });
+
+  it("keeps custom headers on same-origin redirects and drops them permanently on an origin change", async () => {
+    const fetch = fakeFetch({
+      "https://example.test/page": { status: 302, headers: { location: "/second" } },
+      "https://example.test/second": { status: 301, headers: { location: "https://other.test/third" } },
+      "https://other.test/third": { status: 307, headers: { location: "https://example.test/final" } },
+      "https://example.test/final": { status: 200, body: "final" },
+    });
+    const headers = { "aUthorization": "fixture", "X-Custom": "fixture", "Accept-Language": "en" };
+    const result = await fetchSource(cfg({ headers }), fastOpts({ fetch }));
+    assert.equal(result.snapshot?.url, "https://example.test/final");
+    assert.equal(fetch.calls.length, 4);
+    for (const [i, call] of fetch.calls.entries()) {
+      assert.equal(call.headers.aUthorization, i < 2 ? "fixture" : undefined);
+      assert.equal(call.headers["X-Custom"], i < 2 ? "fixture" : undefined);
+      assert.equal(call.headers["Accept-Language"], "en");
+      assert.equal(call.headers["User-Agent"], DEFAULT_USER_AGENT);
+    }
+    assert.equal(headers["X-Custom"], "fixture");
+  });
+
+  it("rejects insecure redirects before requesting the next page", async () => {
+    for (const location of ["http://example.test/page", "https://user@other.test/", "file:///document"]) {
+      const fetch = fakeFetch({ "https://example.test/page": { status: 302, headers: { location } } });
+      const result = await fetchSource(cfg(), fastOpts({ fetch }));
+      assert.equal(result.error?.kind, "invalid-url");
+      assert.equal(fetch.calls.length, 1);
+    }
+  });
+
   it("returns too-many-redirects past the bound", async () => {
     const fetch = fakeFetch({
       "https://example.test/loop": { status: 302, headers: { location: "https://example.test/loop" } },

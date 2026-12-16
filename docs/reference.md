@@ -256,6 +256,15 @@ failure; errors come back as a typed `FetchError` with a `kind`.
 | `parseYouTubeUrl(input)` | Parse a YouTube URL into `{ videoId, canonicalUrl }` and an optional `timestampSeconds`, or `undefined`. Tracking parameters are dropped. |
 | `parseRobots(text, userAgent)`, `isPathAllowed(rules, pathname)` | The robots.txt matcher `fetchSource()` uses. |
 
+For plain HTTP fetches, a custom transport must return each redirect to
+`fetchSource()` for policy checks. A reported automatic redirect or different
+response URL yields `invalid-config`. Transports without response metadata
+must enforce manual redirects themselves. The snapshot records the final URL
+and the preceding URLs in order. Redirects cannot downgrade HTTPS, introduce
+credentials or leave HTTP(S). After an origin change only `Accept`,
+`Accept-Language` and the bot identity carry over. Stored validators remain
+specific to the exact resource.
+
 `fetchSource()` defaults: 1,000 ms minimum delay per host, 15,000 ms timeout,
 2 retries (at most 5), at most 5 redirects, and robots.txt respected. Error
 kinds are `timeout`, `network`, `http-error`, `robots-denied`,

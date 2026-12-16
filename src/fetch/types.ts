@@ -343,6 +343,9 @@ export type FetchLike = (
 
 /** The structural subset of the fetch `Response` that `fetchSource` reads. */
 export interface FetchLikeResponse {
+  /** When reported by the transport, these must describe the single requested hop. */
+  url?: string;
+  redirected?: boolean;
   status: number;
   headers: { get(name: string): string | null };
   text(): Promise<string>;
