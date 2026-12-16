@@ -29,7 +29,9 @@ there is no separate HTTP GET, retry, redirect, or robots implementation in
 `crawl.ts`. A single frontier invocation shares one `politenessState` map and
 one `robotsCache` map (created fresh per call unless supplied) across every
 page it fetches, so per-host politeness delay and robots caching are honored
-across the whole frontier, not reset per page.
+across the whole frontier. Cache a complete robots response (HTTP 200) or a
+missing file (404 or 410). A temporary failure applies to that request alone.
+A later request can use a different transport and must check the rules again.
 
 The following sub-decisions are ratified as part of this slice:
 
