@@ -271,25 +271,25 @@ async function loadRobots(
   // not-found — a single-page fetcher should not hard-fail on robots infra
   // issues. This is a deliberate, documented choice (docs/adr/0002); a strict
   // fail-closed mode is a slice-3 candidate.
+  // A failed lookup can be specific to this request's transport or
+  // redirect policy. Never cache its temporary allow-all fallback.
   if (error || !response) {
     const rules: RobotsRules = { rules: [] };
-    r.robotsCache.set(origin, rules);
     return { rules, warning: `robots.txt for ${origin} unreachable (${error?.kind ?? "no response"}); proceeding (fail-open)` };
   }
   if (response.status >= 500 || response.status === 429) {
     const rules: RobotsRules = { rules: [] };
-    r.robotsCache.set(origin, rules);
     return { rules, warning: `robots.txt for ${origin} returned ${response.status}; proceeding (fail-open)` };
   }
   if (response.status >= 400) {
     // 4xx (typically 404) => no restrictions.
     const rules: RobotsRules = { rules: [] };
-    r.robotsCache.set(origin, rules);
+    if (response.status === 404 || response.status === 410) r.robotsCache.set(origin, rules);
     return { rules };
   }
   const body = await response.text();
   const rules = parseRobots(body, userAgent);
-  r.robotsCache.set(origin, rules);
+  if (response.status === 200) r.robotsCache.set(origin, rules);
   return { rules };
 }
 

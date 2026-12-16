@@ -240,7 +240,7 @@ failure; errors come back as a typed `FetchError` with a `kind`.
 
 | Function | Purpose |
 | --- | --- |
-| `fetchSource(config, opts?)` | Fetch one URL with robots, politeness, timeout, and retries. Returns a `Snapshot` or an error. |
+| `fetchSource(config, opts?)` | Fetch one URL with robots, politeness, timeout, and retries. The robots cache retains rules from HTTP 200 and empty rules for 404 or 410. After a failed or incomplete lookup the next request checks again. Returns a `Snapshot` or an error. |
 | `createFilesystemSnapshotStore({ root })`, `createInMemorySnapshotStore()` | Snapshot stores. |
 | `replaySource(store, sourceId)` | Return the latest stored snapshot in the same shape as a live fetch. |
 | `fetchAndExtract(config, opts)` | Fetch (`live`, `replay`, or `live-with-capture`) and extract, with a snapshot-anchored `sourceRef`. |
