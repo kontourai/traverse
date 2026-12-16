@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.4](https://github.com/kontourai/traverse/compare/v5.1.3...v5.1.4) (2026-12-16)
+
+
+### Fixes
+
+* reject incomplete HTTP representations before snapshotting ([#261](https://github.com/kontourai/traverse/issues/261)) ([8e92d11](https://github.com/kontourai/traverse/commit/8e92d11b2dc9f1e3487c0cf28e34f3eebd8bab06))
+
 ## [5.1.3](https://github.com/kontourai/traverse/compare/v5.1.2...v5.1.3) (2026-12-16)
 
 
