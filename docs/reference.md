@@ -265,6 +265,14 @@ credentials or leave HTTP(S). After an origin change only `Accept`,
 `Accept-Language` and the bot identity carry over. Stored validators remain
 specific to the exact resource.
 
+For both direct and rendered fetches, `fetchSource()` treats HTTP 202, 204,
+205 and 206 as incomplete documents. It returns an `http-error` with the
+original status and saves no snapshot from that response, even if the body
+looks like a complete HTML page. If automatic rendering fails, the successful
+direct response is still available. During revalidation, `fetchSource()`
+ignores validators from older snapshots with these statuses so a 304 cannot
+reuse an incomplete document.
+
 `fetchSource()` defaults: 1,000 ms minimum delay per host, 15,000 ms timeout,
 2 retries (at most 5), at most 5 redirects, and robots.txt respected. Error
 kinds are `timeout`, `network`, `http-error`, `robots-denied`,
