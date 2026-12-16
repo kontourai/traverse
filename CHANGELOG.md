@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.3](https://github.com/kontourai/traverse/compare/v5.1.2...v5.1.3) (2026-12-16)
+
+
+### Fixes
+
+* preserve source identity and scope request headers across redirects ([#259](https://github.com/kontourai/traverse/issues/259)) ([ce04693](https://github.com/kontourai/traverse/commit/ce04693c2ead2e8165df5ed58bf3403191f2bdbd))
+
 ## [5.1.2](https://github.com/kontourai/traverse/compare/v5.1.1...v5.1.2) (2026-12-15)
 
 
