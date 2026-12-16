@@ -173,15 +173,11 @@ different prepared text, a different digest, and a new preparation version.
   (`chunkOverlap`, default 200 chars) already gives reasonable robustness
   against a value straddling a chunk boundary, same as it does for HTML
   today.
-- **The fetch-layer binary-body gap (pre-existing, not fixed here).**
-  `src/fetch/fetch-source.ts` calls `response.text()` unconditionally for
-  every content type, and `Snapshot.body` is UTF-8-decoded — fetching a real
-  PDF over HTTP via `fetchSource`/`fetchAndExtract` today silently corrupts
-  the binary bytes before content-prep ever runs. This decision does not
-  touch the fetch layer; the seam is designed for uploaded-file bytes passed
-  directly to `extract()`, not URL-fetched PDFs. A follow-up issue for
-  `fetchSource` binary/`Uint8Array` body support is recommended before
-  anyone relies on `fetchAndExtract` for a PDF URL.
+- **HTTP acquisition.** `src/fetch/fetch-source.ts` checks the response
+  before preparation. Accepted, empty and partial responses (HTTP 202,
+  204, 205 and 206) cannot supply a document. For PDFs, transports with
+  `arrayBuffer()` preserve the original bytes in `Snapshot.bodyBytes`.
+  A text-only transport cannot guarantee the original PDF bytes.
 - **Whether Traverse should ever ship a bundled, optional default PDF
   parser** (dynamic-import, subpath-gated, e.g. behind
   `@kontourai/traverse/pdf`) once a second PDF-consuming application exists.
