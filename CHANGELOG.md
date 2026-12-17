@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.6](https://github.com/kontourai/traverse/compare/v5.1.5...v5.1.6) (2026-12-17)
+
+
+### Fixes
+
+* keep the page's title block when pruning page chrome ([#265](https://github.com/kontourai/traverse/issues/265)) ([fb5cb0e](https://github.com/kontourai/traverse/commit/fb5cb0e7b552e2feaf4f618a9a50fdc8a4f425d5))
+
 ## [5.1.5](https://github.com/kontourai/traverse/compare/v5.1.4...v5.1.5) (2026-12-16)
 
 
