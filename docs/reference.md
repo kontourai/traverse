@@ -159,6 +159,17 @@ supply a heading when its target and ARIA controls both identify the
 following panel. Preparation reads the existing markup without activating
 controls or fetching additional content.
 
+## Page title block
+
+From preparation version 9, Markdown preparation keeps a `header` inside
+`main` or `role="main"` that contains an `h1`. That block is the page's own
+title, and sites often place the summary, dates or price beside the heading.
+A `header` in `main` without an `h1` and every `header` outside `main` are
+still removed and quoted in the `markdown prep pruned …` warning. A `nav`
+inside the kept block is still removed. `footer`, `aside` and the plain text
+path are unchanged. Prepared text changes for a page with such a block, so a
+cache keyed on `preparationVersionFor("markdown")` re-reads it.
+
 ## Core helpers
 
 All from `@kontourai/traverse`:

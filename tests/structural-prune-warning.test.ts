@@ -234,6 +234,32 @@ describe("markdown prep keeps an article's own header/footer/aside, and names al
     assert.ok(!htmlToMarkdown(`<header><p>Site banner</p></header><p>Role.</p>`).includes("Site banner"));
   });
 
+  it("keeps the page's title block: a header inside main that holds the h1", () => {
+    const hero = `<header class="hero"><nav><a href="/">Home</a> / <a href="/programs">Programs</a></nav><h1>Harvest Week</h1><p>June 14-18, 2027 Ages 5-8</p><p>June 21-25, 2027 Ages 9-12</p></header>`;
+    const page = (main: string) => `<!DOCTYPE html><html><body><header><h1>Riverside Farm</h1><p>Site banner text</p></header><main>${main}<p>Bring a hat.</p></main></body></html>`;
+    const prepared = prepareContent(page(hero), "html", 1_000_000);
+    assert.ok(prepared.text?.includes("# Harvest Week"), String(prepared.text));
+    assert.ok(prepared.text?.includes("June 14-18, 2027 Ages 5-8") && prepared.text.includes("June 21-25, 2027 Ages 9-12"), String(prepared.text));
+    // The site banner outside main goes even though it has an h1, and so does the nav inside the title block.
+    assert.ok(!prepared.text?.includes("Riverside Farm") && !prepared.text?.includes("Programs"), String(prepared.text));
+    assert.deepEqual(chromeWarnings(prepared.warnings), [
+      'markdown prep pruned 2 page-chrome elements (45 chars): "Home / Programs", "Riverside FarmSite banner text"',
+    ]);
+    // The chunked path and a role="main" landmark follow the same rule.
+    assert.ok(prepareAndChunk(page(hero), "html").fullText.includes("June 14-18, 2027 Ages 5-8"));
+    const roleMain = `<html><body><div role="main"><header><h1>Harvest Week</h1><p>June 14-18, 2027</p></header></div></body></html>`;
+    assert.ok(prepareContent(roleMain, "html", 1_000_000).text?.includes("June 14-18, 2027"));
+    // Without the h1 a header in main is still chrome, wherever the page's h1 is.
+    const crumbs = prepareContent(page(`<header><p>June 14-18, 2027 archive</p></header><h1>Harvest Week</h1>`), "html", 1_000_000);
+    assert.ok(!crumbs.text?.includes("archive"), String(crumbs.text));
+    assert.ok(chromeWarnings(crumbs.warnings)[0]?.includes('"June 14-18, 2027 archive"'));
+  });
+
+  it("keeps the title block in a bodyless fragment and in a card converted on its own", () => {
+    assert.ok(htmlToMarkdown(`<main><header><h1>Harvest Week</h1><p>June 14-18, 2027</p></header><p>Bring a hat.</p></main>`).includes("June 14-18, 2027"));
+    assert.ok(!htmlToMarkdown(`<header><h1>Riverside Farm</h1><p>Site banner</p></header><p>Bring a hat.</p>`).includes("Site banner"));
+  });
+
   it("a realistic job page keeps the article and names the in-main chrome it drops", () => {
     const article = `<h1>Senior Engineer</h1><p>Salary $180k–$220k. Remote.</p>` + "<p>Role body paragraph.</p>".repeat(5);
     const related = `<footer><h3>Related jobs</h3><ul>${Array.from({ length: 10 }, (_, i) => `<li><a href="/j${i}">Job ${i} — $${100 + i}k</a></li>`).join("")}</ul></footer>`;

@@ -30,6 +30,15 @@ export const chromeHtml = `<!DOCTYPE html><html><body><nav><a href="/">Home</a><
 <aside><p>Related roles: $28 per hour</p></aside><noscript>Enable scripts</noscript>
 </main><footer>Site footer</footer></body></html>`;
 
+// The page's title block: a header inside main that holds the h1 is kept,
+// with the dates beside the heading. Its breadcrumb nav and the site banner
+// (a header outside main, with its own h1) are removed.
+export const titleHeaderHtml = `<!DOCTYPE html><html><body><header><h1>Riverside Farm</h1><p>Open daily</p></header><main>
+<header><nav><a href="/">Home</a> / <a href="/programs">Programs</a></nav><h1>Harvest Week</h1>
+<p>June 14-18, 2027 Ages 5-8</p><p>June 21-25, 2027 Ages 9-12</p></header>
+<p>Bring a hat and a water bottle.</p>
+</main></body></html>`;
+
 export const preparationInputs: Record<string, { content: string; contentType: ContentType; prep?: PrepMode }> = {
   "html-listing": { content: fixture("repeated-cards-page.html"), contentType: "html" },
   "html-inline-image": {
@@ -55,6 +64,7 @@ export const preparationInputs: Record<string, { content: string; contentType: C
   "html-detail": { content: detailHtml, contentType: "html" },
   "html-as-text": { content: detailHtml, contentType: "html", prep: "text" },
   "html-chrome": { content: chromeHtml, contentType: "html" },
+  "html-title-header": { content: titleHeaderHtml, contentType: "html" },
   transcript: { content: fixture("auto-captions.vtt"), contentType: "transcript" },
   text: { content: "Title: Alpine Hut\nFee: 1. *Twenty* dollars_per night", contentType: "text" },
 };
