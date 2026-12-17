@@ -143,6 +143,14 @@ public DNN content pane. Require the logged-out skin and module hierarchy
 to avoid lifting arbitrary form text. A collapse button describing its
 adjacent panel provides the heading for the rows below it. Reject the pane
 if it contains another kind of control, editable markup or hidden fields.
+Version 9 keeps the page's title block: a `header` inside `main` (or
+`role="main"`) that contains an `h1`. Sites put the summary, dates or price
+beside that heading, and removing the block also removed the page's own
+title. A `header` in `main` without an `h1` is still chrome, and so is every
+`header` outside `main`, whatever it contains: that one is the site banner.
+A `nav` inside the title block is removed as before, so breadcrumbs marked
+up as navigation do not come back with it. `footer` and `aside` are
+unchanged.
 Each removal is quoted in a `markdown prep pruned …` warning with the same
 bound and classification. For an isolated feedback panel the warning uses
 a generic omission notice to avoid quoting answers.

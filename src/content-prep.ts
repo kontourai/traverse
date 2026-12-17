@@ -87,6 +87,13 @@ const TEXT_CHROME_ELEMENTS = new Set(["NAV", "HEADER", "FOOTER", "ASIDE", "FORM"
  * always removed.
  */
 const ARTICLE_SCOPED_CHROME = new Set(["HEADER", "FOOTER", "ASIDE"]);
+/**
+ * The other `header` that is content: one inside the main landmark that holds
+ * the page's `h1`. It is the page's title block, and sites put the summary,
+ * dates or price beside that heading. A `header` in `main` without an `h1`
+ * (breadcrumbs, a toolbar) is still chrome, and so is every `header` outside
+ * `main`, with or without an `h1`: that one is the site banner.
+ */
 /** Set on a content-scoped element pruning kept, so later Turndown passes over a detached copy keep it too. */
 const KEPT_ATTRIBUTE = "data-traverse-kept";
 
@@ -96,6 +103,7 @@ interface PruneNode {
   parentNode: PruneNode | null;
   textContent: string | null;
   getAttribute?(name: string): string | null;
+  querySelector?(selector: string): unknown;
 }
 
 /** True when an ancestor is an `article`. */
@@ -115,9 +123,19 @@ export function insideContentScope(node: PruneNode): boolean {
   return false;
 }
 
+/** True for a `header` inside `main` (or `role="main"`) that contains an `h1`: the page's title block. */
+function isPageTitleHeader(node: PruneNode): boolean {
+  if (node.nodeName.toUpperCase() !== "HEADER" || !node.querySelector?.("h1")) return false;
+  for (let parent = node.parentNode; parent; parent = parent.parentNode) {
+    if (parent.nodeName.toUpperCase() === "MAIN" || parent.getAttribute?.("role")?.toLowerCase() === "main") return true;
+  }
+  return false;
+}
+
 /**
  * Remove {@link MARKDOWN_NOISE_ELEMENTS} from a parsed document, in place.
- * `header`/`footer`/`aside` inside an `article` are kept (and marked, so
+ * `header`/`footer`/`aside` inside an `article`, and the page's title block
+ * (a `header` in `main` holding the `h1`), are kept (and marked, so
  * {@link createTurndownService} keeps them in a detached copy).
  * Returns the collapsed text of every text-bearing element removed, so the
  * caller can name it: page text is never dropped silently.
@@ -129,7 +147,7 @@ export function pruneMarkdownNoise(document: { querySelectorAll(selector: string
       const el = found as PruneNode & { isConnected: boolean; remove(): void; setAttribute(name: string, value: string): void };
       if (!el.isConnected) continue; // inside an element already removed and reported
       const name = el.nodeName.toUpperCase();
-      if (ARTICLE_SCOPED_CHROME.has(name) && insideArticle(el)) {
+      if ((ARTICLE_SCOPED_CHROME.has(name) && insideArticle(el)) || isPageTitleHeader(el)) {
         el.setAttribute(KEPT_ATTRIBUTE, "");
         continue;
       }
@@ -333,13 +351,15 @@ export function createTurndownService(): TurndownService {
   });
   // Same rule as pruneMarkdownNoise, for input Turndown parses itself (a
   // bodyless fragment) or a card converted on its own: an article-scoped
-  // element that pruning kept, or that sits inside an article, survives.
+  // element that pruning kept, or that sits inside an article, survives,
+  // and so does the page's title block.
   const noise = new Set(MARKDOWN_NOISE_ELEMENTS.map((tag) => tag.toUpperCase()));
   td.remove((node) => {
     const name = node.nodeName.toUpperCase();
     if (!noise.has(name)) return false;
     if (!ARTICLE_SCOPED_CHROME.has(name)) return true;
-    return !node.hasAttribute(KEPT_ATTRIBUTE) && !insideArticle(node as unknown as PruneNode);
+    return !node.hasAttribute(KEPT_ATTRIBUTE) && !insideArticle(node as unknown as PruneNode)
+      && !isPageTitleHeader(node as unknown as PruneNode);
   });
   return td;
 }

@@ -450,7 +450,8 @@ mega-menus. A landmark inside `article`/`main` is kept, `tel:`/`mailto:`/`sms:`
 links do not count as navigation, and every block the pass removes is quoted
 in a warning (`structural prep pruned …`). The first chrome pass follows the
 same rule for Markdown prep (structural or not): `header`, `footer` and `aside`
-inside an `article` are the article's own and are kept; everywhere else,
+inside an `article` are the article's own and are kept, and so is the page's
+title block: a `header` inside `main` that holds the `h1`. Everywhere else,
 including inside `main`, they are removed, as are every `nav`, `form` and
 `noscript`, and each removal is quoted in a `markdown prep pruned …`
 warning. So Markdown prep never drops page text silently; the legacy
