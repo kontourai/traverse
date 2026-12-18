@@ -47,7 +47,7 @@ Optional input:
 | Field | Default | Meaning |
 | --- | --- | --- |
 | `prep` | `"markdown"` for HTML | `"text"` selects the legacy flat-text strip. |
-| `chunkSize` | `12_000` | Target maximum characters per chunk. |
+| `chunkSize` | `12_000` | Target maximum characters per chunk. An HTML page whose prepared text fits is sent as one chunk. |
 | `chunkOverlap` | `200` | Overlap between character-window chunks. |
 | `maxChunks` | `40` | Chunks beyond this are dropped with a warning. |
 | `maxContentChars` | `32_000` | Per-chunk content budget; each chunk is cut to it. |

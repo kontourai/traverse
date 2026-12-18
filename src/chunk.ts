@@ -344,6 +344,7 @@ function containerMarker(html: string): string {
  * (leading) or last (trailing) card batch without counting toward its budget,
  * as the page title always has. Longer outside text becomes its own segment,
  * dispatched after every card chunk, so it cannot crowd cards out of a prompt.
+ * Neither applies to a page that fits one chunk whole: it is one segment.
  */
 const OUTSIDE_PREAMBLE_SHARE = 0.25;
 /** A block outside the container with at least this many links... */
@@ -492,16 +493,25 @@ function buildStructuralChunks(
   const preambleLimit = Math.floor(chunkSize * OUTSIDE_PREAMBLE_SHARE);
   const segments: Segment[] = batches.map((text) => ({ text, outside: false }));
   const { leading, trailing } = outside;
-  if (leading.length > 0 && leading.length <= preambleLimit) {
-    segments[0].text = leading + CHUNK_SEPARATOR + segments[0].text;
-  } else if (leading.length > 0) {
-    segments.unshift({ text: leading, outside: true });
-  }
-  if (trailing.length > 0 && trailing.length <= preambleLimit) {
-    const last = segments[segments.length - 1];
-    last.text = last.text + CHUNK_SEPARATOR + trailing;
-  } else if (trailing.length > 0) {
-    segments.push({ text: trailing, outside: true });
+  // A page that fits one chunk whole is sent whole. Nothing is crowded out,
+  // and the text below a short list is read under the page's own heading
+  // instead of in a request of its own that never saw it. `fullText` is the
+  // same either way: the same pieces, in the same order.
+  const whole = [leading, ...batches, trailing].filter((text) => text.length > 0).join(CHUNK_SEPARATOR);
+  if (whole.length <= chunkSize) {
+    segments.splice(0, segments.length, { text: whole, outside: false });
+  } else {
+    if (leading.length > 0 && leading.length <= preambleLimit) {
+      segments[0].text = leading + CHUNK_SEPARATOR + segments[0].text;
+    } else if (leading.length > 0) {
+      segments.unshift({ text: leading, outside: true });
+    }
+    if (trailing.length > 0 && trailing.length <= preambleLimit) {
+      const last = segments[segments.length - 1];
+      last.text = last.text + CHUNK_SEPARATOR + trailing;
+    } else if (trailing.length > 0) {
+      segments.push({ text: trailing, outside: true });
+    }
   }
 
   const assembled = assembleSegments(segments, chunkSize, overlap, maxChunks);
