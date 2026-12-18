@@ -458,7 +458,8 @@ warning. So Markdown prep never drops page text silently; the legacy
 `prep: "text"` regex strip is unchanged. Short outside text rides along with the first or last card chunk;
 longer outside text gets its own chunks, which are dispatched after every card
 chunk, so `maxChunks`, `maxProviderCalls`, and `maxTotalTokens` reach the cards
-first. Outside text left out by `maxChunks` is named in a warning. When no
+first. Outside text left out by `maxChunks` is named in a warning. A page that
+fits one chunk whole is sent as one chunk. When no
 repeated structure is found (or for `text` / `prep: "text"`), it falls back to a
 character window with overlap so a value straddling a boundary is not lost.
 Chunks dispatch in bounded waves. `concurrency` and `batchSize` both default to

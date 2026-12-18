@@ -169,6 +169,13 @@ counts. Chunks are therefore ordered cards first, not by offset. A cards-only
 page keeps its chunk boundaries. Pages with text outside the container get
 different prepared text, a different digest, and a new preparation version.
 
+A page whose leading text, cards and trailing text fit one chunk together is
+sent as that one chunk. Splitting it bought nothing, and cost a request whose
+text had lost the heading it sits under: a program page with a short bulleted
+list above its dates had the dates read with no program named. The prepared
+text, its digest and every locator are the same either way; only the chunk
+boundaries differ.
+
 ## Out of scope
 
 - **A page/region proposal locator.** Geometry enriches an exact prepared-text

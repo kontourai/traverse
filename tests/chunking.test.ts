@@ -389,6 +389,29 @@ describe("prepareAndChunk (structural) keeps content outside the card container"
     assert.equal(result.proposals[0].provenance.locator, `chars:${start}-${start + feeSentence.length}`);
   });
 
+  it("sends a page that fits one chunk as one chunk, however its text is split around the list", () => {
+    // A program page: heading, a short bulleted list, then the dates and fees.
+    // The text after the list is longer than the share that rides along.
+    const dates = Array.from({ length: 12 }, (_, i) => `<p>Week ${i + 1} starts June ${i + 1} and costs $${700 + i}.</p>`).join("");
+    const html = `<!DOCTYPE html><html><body><h1>Leadership Program</h1><main>
+<section><ul><li>Goal setting</li><li>Service projects</li><li>Buddy time</li><li>Field games</li></ul></section>
+<section>${dates}</section></main></body></html>`;
+    const whole = prepareAndChunk(html, "html", { chunkSize: 1000 });
+    assert.equal(whole.structural, true);
+    assert.ok(whole.fullText.length <= 1000, String(whole.fullText.length));
+    assert.ok(whole.fullText.indexOf("Week 12 starts") - whole.fullText.indexOf("Field games") > 250, "the dates outweigh the ride-along share");
+    assert.deepEqual(whole.chunks.map((c) => [c.start, c.end]), [[0, whole.fullText.length]]);
+    assert.ok(whole.chunks[0].text.startsWith("# Leadership Program"));
+    assert.ok(whole.chunks[0].text.includes("Week 12 starts June 12 and costs $711."));
+
+    // Too long for one chunk: the list goes first and the dates follow, as before.
+    const split = prepareAndChunk(html, "html", { chunkSize: 400 });
+    assert.equal(split.fullText, whole.fullText, "the prepared text does not depend on the chunk size");
+    assert.ok(split.chunks.length > 1);
+    assert.ok(split.chunks[0].text.includes("Goal setting") && !split.chunks[0].text.includes("Week 12 starts"));
+    assert.ok(split.chunks.every((c) => split.fullText.slice(c.start, c.end) === c.text));
+  });
+
   it("windows outside text longer than one chunk, with every chunk re-slicing fullText", () => {
     // Two long paragraphs: too few to be detected as cards themselves.
     const sentences = (p: number) => Array.from({ length: 15 }, (_, i) => `Intro paragraph ${p * 15 + i} about the program.`).join(" ");
