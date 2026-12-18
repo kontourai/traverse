@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.1.7](https://github.com/kontourai/traverse/compare/v5.1.6...v5.1.7) (2026-12-18)
+
+
+### Fixes
+
+* send a page that fits one chunk as one chunk ([#267](https://github.com/kontourai/traverse/issues/267)) ([04290c6](https://github.com/kontourai/traverse/commit/04290c608e6291afe894cafc29b7c05b68dd5f5f))
+
 ## [5.1.6](https://github.com/kontourai/traverse/compare/v5.1.5...v5.1.6) (2026-12-17)
 
 
