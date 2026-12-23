@@ -48,14 +48,27 @@ describe("quotes that differ from the prepared text only in formatting", () => {
     assert.ok(!result.warnings?.some((w) => w.includes("differed only")));
   });
 
+  it("cites the shared words when copies differ only in what surrounds them", async () => {
+    // A linked card often repeats its heading as the image description.
+    const card = "<main><a href=\"/a\"><img alt=\"Pottery * Weaving\" src=\"a.jpg\"><p>Pottery * Weaving</p></a></main>";
+    const { proposals } = await run(card, "html", "Pottery * Weaving");
+    assert.equal(proposals[0]?.provenance.excerpt, "Pottery \\* Weaving");
+    assert.equal(proposals[0]?.provenance.occurrence?.count, 2);
+    assert.equal(proposals[0]?.provenance.occurrence?.ambiguous, true);
+    const find = createQuoteFinder("**Week one** then _Week one_", { markdown: true });
+    assert.equal(find("Week  one"), "Week one");
+    // An escape on the first character belongs to the words.
+    assert.equal(createQuoteFinder("[\\*Open day](/a) and \\*Open day", { markdown: true })("*Open day"), "\\*Open day");
+  });
+
   it("treats marks in plain text as characters and allows only spacing to differ", async () => {
     assert.equal((await run("Rows 12*15 and\u00a0\n more", "text", "12*15 and more")).proposals[0]?.provenance.excerpt, "12*15 and\u00a0\n more");
     assert.deepEqual((await run("Rows 12*15 and more", "text", "1215 and more")).proposals, []);
   });
 
   it("refuses copies it cannot tell apart, and very short quotes", () => {
-    const find = createQuoteFinder("**Week one** then _Week one_", { markdown: true });
-    assert.equal(find("Week  one"), undefined);
+    const find = createQuoteFinder("Week **one** then Week _one_", { markdown: true });
+    assert.equal(find("Week one"), undefined);
     assert.equal(createQuoteFinder("a\\*b", { markdown: true })("a*b"), undefined);
     assert.equal(createQuoteFinder("12\\~15 rows", { markdown: true })("1215 rows"), undefined);
   });

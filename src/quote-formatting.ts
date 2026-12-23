@@ -67,24 +67,32 @@ function wordsOnly(text: string, markdown: boolean): Words {
 function locate(page: string, words: Words, wanted: string): string | undefined {
   if (wanted.length > MAX_QUOTE || wanted.replace(/[^\p{L}\p{N}]/gu, "").length < MIN_WORD_CHARACTERS) return undefined;
   const found = new Set<string>();
+  const cores = new Set<string>();
   for (let from = words.plain.indexOf(wanted); from !== -1; from = words.plain.indexOf(wanted, from + 1)) {
     let start = words.at[from]!;
     let end = words.at[from + wanted.length - 1]! + 1;
+    // The words alone, with the escape that belongs to the first of them.
+    const escaped = start > 0 && page[start - 1] === "\\" && !words.kept[start - 1];
+    cores.add(page.slice(escaped ? start - 1 : start, end));
     // Take the formatting that touches the words: `**`, `[` and `](…)`, an escape.
     const wraps = (i: number) => !words.kept[i] && !SPACE.test(page[i]!) && !HIDDEN.test(page[i]!);
     while (start > 0 && wraps(start - 1)) start--;
     while (end < page.length && wraps(end)) end++;
     found.add(page.slice(start, end));
-    if (found.size > 1) return undefined;
+    if (cores.size > 1) return undefined;
   }
+  // Copies that differ only in what surrounds them, such as a heading and the image
+  // description above it, say the same thing. Cite the words they share, and leave the
+  // choice of copy to exact occurrence resolution, which reports it.
+  if (found.size > 1) return cores.values().next().value;
   return found.values().next().value;
 }
 
 /**
  * A finder for one prepared text. It returns the exact prepared slice for a quote that
  * matches it word for word but not in formatting or spacing, and undefined when the
- * words are not there or appear in differently formatted copies that cannot be told
- * apart. Set `markdown` when preparation wrote the text as Markdown; otherwise only
+ * words are not there or appear in copies whose own words are formatted differently.
+ * Copies that differ only in what surrounds them share one slice, without the surroundings. Set `markdown` when preparation wrote the text as Markdown; otherwise only
  * spacing may differ. The text is indexed once, on first use.
  */
 export function createQuoteFinder(page: string, options: { markdown: boolean }): (quote: string) => string | undefined {
