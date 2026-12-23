@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@kontourai/forage':
-        specifier: ^1.0.0
-        version: 1.0.2
+        specifier: ^1.1.0
+        version: 1.1.0
       linkedom:
         specifier: ^0.18.12
         version: 0.18.15
@@ -281,8 +281,8 @@ packages:
       playwright:
         optional: true
 
-  '@kontourai/forage@1.0.2':
-    resolution: {integrity: sha512-KJ/g2mRKMvG6LHX42jRqOQyNLPWbWR0JulKYmubq0ZsAlOgykutDNxOv1L//dg8ruAFO6zpE9XiV+8UE9tIKUg==}
+  '@kontourai/forage@1.1.0':
+    resolution: {integrity: sha512-/tCwlQFx/j3rz1ThbKpIJMhfmHMCACkRIUD3knZxUmSaDP6xYQBvGP/eHFBRhqKsDXyNUzpafhxcM1bhQ7ul/A==}
     engines: {node: '>=22'}
     peerDependencies:
       playwright: '>=1.40.0'
@@ -804,6 +804,7 @@ packages:
   glob@13.0.6:
     resolution: {integrity: sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   gopd@1.2.0:
     resolution: {integrity: sha512-ZUKRh6/kUFoAiTAtTYPZJ3hw9wNxx+BIBOijnlG9PnrJsCcSjs1wyyD6vJpaYtgnzDrKYRSqf3OO6Rfa93xsRg==}
@@ -1409,7 +1410,7 @@ snapshots:
 
   '@kontourai/forage@0.4.1': {}
 
-  '@kontourai/forage@1.0.2': {}
+  '@kontourai/forage@1.1.0': {}
 
   '@kontourai/plumb@0.2.0': {}
 
@@ -1447,7 +1448,7 @@ snapshots:
 
   '@kontourai/traverse@5.0.3(@anthropic-ai/sdk@1.8.0(zod@4.4.3))(@kontourai/relay@0.8.0(@anthropic-ai/sdk@1.8.0(zod@4.4.3)))(openai@7.56.0(zod@4.4.3))(typescript@7.0.2)':
     dependencies:
-      '@kontourai/forage': 1.0.2
+      '@kontourai/forage': 1.1.0
       linkedom: 0.18.15
       turndown: 7.2.5
     optionalDependencies:
