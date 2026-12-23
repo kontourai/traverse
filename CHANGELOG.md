@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.2.1](https://github.com/kontourai/traverse/compare/v5.2.0...v5.2.1) (2026-12-23)
+
+
+### Fixes
+
+* cite a quote whose copies differ only in what surrounds them ([#276](https://github.com/kontourai/traverse/issues/276)) ([f2de658](https://github.com/kontourai/traverse/commit/f2de65890ab78c3929a8e9c7e0c333cc937e0247))
+
 ## [5.2.0](https://github.com/kontourai/traverse/compare/v5.1.7...v5.2.0) (2026-12-23)
 
 
