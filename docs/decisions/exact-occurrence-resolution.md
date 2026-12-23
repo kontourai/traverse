@@ -56,8 +56,11 @@ When an excerpt has no exact match in the visible slice, `createQuoteFinder` loo
 for the same characters in the same order, ignoring only Markdown syntax, escapes
 and spacing. On a hit the excerpt is replaced by the exact prepared slice, which is
 then resolved as above, and the run carries a warning with the count. For text that
-was not prepared as Markdown, only spacing may differ. Copies that are formatted
-differently from each other cannot be told apart, so they are refused.
+was not prepared as Markdown, only spacing may differ. Copies whose
+own words are formatted differently cannot be told apart, so they are refused. Copies
+that differ only in what surrounds them, such as a heading and the image description
+above it, share the slice that holds just the words. Resolution then picks a copy and
+marks the occurrence as ambiguous, as it does for any repeated excerpt.
 
 ## Boundaries
 
