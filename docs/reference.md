@@ -229,6 +229,29 @@ it.
 that the run needs fails before any provider call: `structured-output` and `exact-excerpts` always, and `task-specifications` when a `taskSpec` is given. See the
 [provider conformance decision](decisions/provider-conformance.md).
 
+### Reading by rules
+
+`createRulesProvider({ name, rows })` returns a provider for pages that need no model, such as a table with known columns
+or event data in the page. You supply records in page order, each a list of `{ fieldPath, value, quote }`. The provider
+finds the page's own text for each quote and the right copy of a repeated one, and `extract()` then checks it as usual.
+A quote that is not on the page drops that fact with a warning.
+
+```ts
+const provider = createRulesProvider({
+  name: "venue-calendar",
+  rows: shows.map((s) => [
+    { fieldPath: "events[].title", value: s.title, quote: s.title },
+    { fieldPath: "events[].date", value: s.isoDate, quote: s.dateAsShown },
+  ]),
+});
+```
+
+The first fact of a record is its anchor. The others are looked for between it and the next record's anchor, then between
+the previous one and it, then closest to it. `rows` can also be a function of the prepared text.
+
+No tokens are used. `producedBy.model` is `rules:` and the name, and `isReadByRules(proposal)` tells such a value from a
+model's, so a product never has to call rule-read data "AI".
+
 ## Provider adapters
 
 | Factory | Default model | Key fallback | Options |

@@ -46,6 +46,8 @@ export type {
   ResolveExactOccurrenceInput,
 } from "./occurrence-resolver.js";
 export { createQuoteFinder } from "./quote-formatting.js";
+export { createRulesProvider, isReadByRules } from "./rules.js";
+export type { RuleFact, RuleRow, RulesProviderOptions } from "./rules.js";
 export {
   PREPARED_ARTIFACT_FORMAT,
   PREPARED_ARTIFACT_VERSION,
