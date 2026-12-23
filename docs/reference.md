@@ -251,7 +251,7 @@ failure; errors come back as a typed `FetchError` with a `kind`.
 
 | Function | Purpose |
 | --- | --- |
-| `fetchSource(config, opts?)` | Fetch one URL with robots, politeness, timeout, and retries. The robots cache retains rules from HTTP 200 and empty rules for 404 or 410. After a failed or incomplete lookup the next request checks again. Returns a `Snapshot` or an error. |
+| `fetchSource(config, opts?)` | Fetch one URL with robots, politeness, timeout, and retries. Robots rules come from forage: `*` and `$` are supported, and rules are cached per origin and product token for 24 hours. After a failed or incomplete lookup the next request checks again, and rules read earlier stay in force. Returns a `Snapshot` or an error. |
 | `createFilesystemSnapshotStore({ root })`, `createInMemorySnapshotStore()` | Snapshot stores. |
 | `replaySource(store, sourceId)` | Return the latest stored snapshot in the same shape as a live fetch. |
 | `fetchAndExtract(config, opts)` | Fetch (`live`, `replay`, or `live-with-capture`) and extract, with a snapshot-anchored `sourceRef`. |
@@ -265,7 +265,7 @@ failure; errors come back as a typed `FetchError` with a `kind`.
 | `crawlAndExtract(seed, opts)` | Crawl with Forage and extract every page. |
 | `fetchYouTube(config, opts?)` | Captions and metadata through `yt-dlp`, as a `transcript` snapshot. |
 | `parseYouTubeUrl(input)` | Parse a YouTube URL into `{ videoId, canonicalUrl }` and an optional `timestampSeconds`, or `undefined`. Tracking parameters are dropped. |
-| `parseRobots(text, userAgent)`, `isPathAllowed(rules, pathname)` | The robots.txt matcher `fetchSource()` uses. |
+| `parseRobots(text, userAgent)`, `isPathAllowed(rules, target)` | The robots.txt matcher `fetchSource()` uses, re-exported from forage. |
 
 For plain HTTP fetches, a custom transport must return each redirect to
 `fetchSource()` for policy checks. A reported automatic redirect or different

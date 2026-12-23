@@ -27,9 +27,9 @@ promised; this is a backlog note, not a plan.
 - **Strict robots fail-closed mode** — a config option to treat an unreachable
   or 5xx `/robots.txt` as "disallow all" (RFC 9309's stricter reading). Slice 2
   fails **open** with a warning (see ADR 0002 §D3).
-- **Fuller robots engine** — `Crawl-delay`, `Sitemap`, and the `*`/`$` pattern
-  language. Slice 2's matcher is product-token group selection + longest-prefix
-  Allow/Disallow (Allow wins ties) only.
+- **Fuller robots engine** — the `*`/`$` pattern language and combined groups
+  shipped: robots handling is forage's implementation, shared by both packages.
+  `Crawl-delay` is still not honored.
 - **Conditional GET / caching** — shipped. `ETag`/`If-None-Match` and
   `Last-Modified`/`If-Modified-Since` validators are stored on the snapshot,
   and an opt-in `revalidate` flag on `fetchSource` sends them on a re-check,

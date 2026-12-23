@@ -76,13 +76,12 @@ export function toForageSourceConfig(config: SourceConfig, policy: ForageInterop
  */
 export function toForageFetchOptions(options: FetchSourceOptions | undefined): ForageFetchSourceOptions | undefined {
   if (!options) return undefined;
-  const { renderImpl, store, fetch: fetchLike, robotsCache, ...shared } = options;
+  const { renderImpl, store, fetch: fetchLike, ...shared } = options;
   return {
     ...shared,
-    // Both packages declare their own FetchLike and RobotsRules with the same
-    // shape; these assertions cross that nominal boundary, not a real one.
+    // Both packages declare their own FetchLike with the same shape; these
+    // assertions cross that nominal boundary, not a real one.
     ...(fetchLike ? { fetch: fetchLike as ForageFetchSourceOptions["fetch"] } : {}),
-    ...(robotsCache ? { robotsCache: robotsCache as ForageFetchSourceOptions["robotsCache"] } : {}),
     ...(renderImpl ? { renderImpl: renderImpl as ForageFetchSourceOptions["renderImpl"] } : {}),
     ...(store ? { store: store as ForageFetchSourceOptions["store"] } : {}),
   };

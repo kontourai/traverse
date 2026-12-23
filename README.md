@@ -62,7 +62,7 @@ Every `ExtractionProposal` carries required `provenance`, and `extract()`
   a match, which is then mapped to its global occurrence metadata. Otherwise
   source-order allocation selects a visible exact match. A proposal
   whose excerpt cannot be found is **dropped** with the warning `"excerpt not
-  found in prepared content"` — paraphrases, translations, reformats, and
+  found in prepared content"` — paraphrases, translations, changed words, and
   hallucinations receive no approximate offset.
 - **`locator`** — a fixed, defined scheme: `"chars:<start>-<end>"`, where
   `<start>`/`<end>` are 0-based UTF-16 code-unit offsets of the selected exact
@@ -916,8 +916,9 @@ if (result.error) {
 **Robots & politeness.** With `respectRobots` (default `true`), `/robots.txt` is
 fetched for your `User-Agent` before the request and any redirect hop; a
 disallowed path returns `kind: "robots-denied"` and the page is never fetched.
-If `/robots.txt` is itself unreachable or 5xx, the fetch **fails open** with a
-warning (a single-page fetch should not be blocked by robots *infra* problems —
+Rules follow RFC 9309, including `*` and `$`; the implementation is forage's. If
+`/robots.txt` is itself unreachable or 5xx and was not read earlier, the fetch
+**fails open** with a warning (a single-page fetch should not be blocked by robots *infra* problems —
 see [`docs/adr/0002`](docs/adr/0002-fetch-snapshot-slice2.md)). Politeness is a
 per-host minimum delay, enforced in-process.
 

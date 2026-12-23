@@ -61,7 +61,7 @@ export type {
   CrawlAndExtractPageResult,
   CrawlAndExtractResult,
 } from "./crawl-extract.js";
-export { parseRobots, isPathAllowed, productToken } from "./robots.js";
+export { parseRobots, isPathAllowed, productToken } from "@kontourai/forage/fetch";
 export type {
   SourceConfig,
   Snapshot,
