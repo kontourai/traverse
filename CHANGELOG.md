@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.3.0](https://github.com/kontourai/traverse/compare/v5.2.1...v5.3.0) (2026-12-23)
+
+
+### Features
+
+* read pages by rules under the same evidence checks as a model ([#278](https://github.com/kontourai/traverse/issues/278)) ([e9d9ff5](https://github.com/kontourai/traverse/commit/e9d9ff5198a11ad017554e2dd0adcd79e7f364eb))
+
 ## [5.2.1](https://github.com/kontourai/traverse/compare/v5.2.0...v5.2.1) (2026-12-23)
 
 
