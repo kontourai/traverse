@@ -100,7 +100,7 @@ Optional input:
 | `candidateValue` | The proposed value. |
 | `provenance.excerpt` | Verbatim quote from the prepared text. |
 | `provenance.locator` | `chars:<start>-<end>`, 0-based UTF-16 offsets into the prepared text, derived by `extract()`. |
-| `provenance.occurrence` | How the excerpt's exact occurrence was chosen, and whether it was ambiguous. |
+| `provenance.occurrence` | How the excerpt's exact occurrence was chosen, and whether it was ambiguous. A quote that differs from the page only in Markdown syntax, escapes or spacing is replaced by the page's exact text. When copies differ only in what surrounds them, such as a heading and an image description, the excerpt is just their shared words. |
 | `extractor` | The provider identity, for example `anthropic-extraction-provider:claude-sonnet-4-6`. |
 | `confidence` | Optional provider self-report, clamped to `0..1`. Not calibrated. |
 | `pathIndices` | Zero-based array positions, outermost first. Strict tools and custom providers can use the declared path and send one non-negative safe integer per `[]` in a separate array. For example, `items[].rows[].title` with `[2, 0]` identifies the same row as `items[2].rows[0].title`. Invalid or conflicting positions drop the proposal with a warning before citation allocation. Inline paths can leave trailing levels unnumbered, as in `items[2].rows[].title`. An inline index after an unnumbered level is ambiguous and gets dropped. Older answers without positions still read as unindexed. |
