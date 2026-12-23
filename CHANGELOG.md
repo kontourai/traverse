@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.2.0](https://github.com/kontourai/traverse/compare/v5.1.7...v5.2.0) (2026-12-23)
+
+
+### Features
+
+* accept quotes that differ only in formatting, and share forage's robots rules ([#273](https://github.com/kontourai/traverse/issues/273)) ([8b5de58](https://github.com/kontourai/traverse/commit/8b5de583b1606308064f176370fa96d42c605c05))
+
 ## [5.1.7](https://github.com/kontourai/traverse/compare/v5.1.6...v5.1.7) (2026-12-18)
 
 
