@@ -99,6 +99,7 @@ import { imageBytesRequiredError, pdfBytesRequiredError, prepareImageText, prepa
 import { createPreparedArtifact, isWellFormedUnicode } from "./prepared-artifact.js";
 import { NO_USABLE_ANSWER_ERROR, isPortableJsonValue, isPortableStableIdentity } from "./extraction-result-envelope.js";
 import { ExactOccurrenceResolver } from "./occurrence-resolver.js";
+import { createQuoteFinder } from "./quote-formatting.js";
 import { evidenceMatchFor } from "./evidence-match.js";
 import { normalizeCandidateValue } from "./value-normalization.js";
 import { createHash, randomUUID } from "node:crypto";
@@ -862,6 +863,8 @@ function normalizeChunkProposals(
   }
 
   const schemaByPath = new Map(input.targetSchema.map((f) => [f.path, f] as const));
+  const findQuote = createQuoteFinder(chunkContent, { markdown: input.contentType === "html" });
+  let reformatted = 0;
 
   for (const item of raw) {
     if (typeof item !== "object" || item === null) {
@@ -919,7 +922,7 @@ function normalizeChunkProposals(
     }
 
     const provenance = candidate.provenance;
-    const excerpt =
+    let excerpt =
       provenance && typeof provenance.excerpt === "string" ? provenance.excerpt.trim() : "";
     if (!excerpt) {
       warnings.push(`dropped proposal for "${effectiveFieldPath}": missing provenance excerpt`);
@@ -958,8 +961,16 @@ function normalizeChunkProposals(
     // Provenance contract enforcement begins with the exact chunk text the
     // provider saw. It then enumerates exact matches across the complete
     // prepared artifact; no fuzzy/near-match path can produce a chars: locator.
-    const localIndex = chunkContent.indexOf(excerpt);
-    if (localIndex === -1) {
+    if (!chunkContent.includes(excerpt)) {
+      // The words may be on the page in Markdown the provider did not repeat.
+      // Cite the page's exact slice; everything below still requires an exact match.
+      const prepared = findQuote(excerpt);
+      if (prepared !== undefined) {
+        excerpt = prepared;
+        reformatted++;
+      }
+    }
+    if (!chunkContent.includes(excerpt)) {
       warnings.push(`dropped proposal for "${effectiveFieldPath}": excerpt not found in prepared content`);
       continue;
     }
@@ -1009,6 +1020,9 @@ function normalizeChunkProposals(
     proposals.push(proposal);
   }
 
+  if (reformatted > 0) {
+    warnings.push(`cited the prepared text for ${reformatted} excerpt${reformatted === 1 ? "" : "s"} that differed only in formatting or spacing`);
+  }
   return { proposals, warnings, unusable: false };
 }
 

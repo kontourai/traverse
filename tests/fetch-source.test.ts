@@ -374,6 +374,17 @@ describe("fetchSource() — robots.txt", () => {
     assert.equal(result.snapshot!.body, "ok");
   });
 
+  it("honors wildcard rules and keeps two crawlers' rules apart", async () => {
+    const fetch = fakeFetch({
+      "https://example.test/robots.txt": { status: 200, body: "User-agent: *\nDisallow: /*?\n\nUser-agent: openbot\nAllow: /" },
+      "https://example.test/list?page=2": { status: 200, body: "page" },
+    });
+    const options = fastOpts({ fetch, robotsCache: new Map() });
+    const read = (userAgent: string) => fetchSource(cfg({ url: "https://example.test/list?page=2", respectRobots: true, userAgent }), options);
+    assert.equal((await read("SomeBot/1.0")).error?.kind, "robots-denied");
+    assert.equal((await read("OpenBot/1.0")).snapshot?.body, "page");
+  });
+
   it("fails OPEN with a warning when robots.txt is a 5xx", async () => {
     const fetch = fakeFetch({
       "https://example.test/robots.txt": { status: 503, body: "" },

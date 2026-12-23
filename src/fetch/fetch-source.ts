@@ -33,12 +33,11 @@ import {
   MAX_REDIRECTS,
   MAX_RETRIES,
 } from "./types.js";
-import { isPathAllowed, parseRobots } from "./robots.js";
 import type { ContentType } from "../types.js";
 import { prepareContent } from "../content-prep.js";
 import { isPureJsShellWarning } from "../embedded.js";
 import { createGuardedFetch } from "@kontourai/forage/egress";
-import { decodeTextBody, parseDeclaredCharset } from "@kontourai/forage/fetch";
+import { decodeTextBody, isPathAllowed, loadRobotsRules, parseDeclaredCharset } from "@kontourai/forage/fetch";
 import { describeThrown } from "./describe-thrown.js";
 
 /**
@@ -58,7 +57,7 @@ function defaultGuardedFetch(): FetchLike {
 
 /** Process-wide politeness ledger (per host), used when none is injected. */
 const GLOBAL_POLITENESS = new Map<string, number>();
-/** Process-wide robots cache (per origin), used when none is injected. */
+/** Process-wide robots cache, used when none is injected. */
 const GLOBAL_ROBOTS = new Map<string, RobotsRules>();
 
 /**
@@ -249,48 +248,25 @@ function isAbortError(err: unknown): boolean {
   }
 }
 
-/** Fetch+parse robots.txt for `origin`, cached. Returns rules, or a fail-open note. */
-async function loadRobots(
+/**
+ * Robots rules for `origin`, through forage's loader so both packages match,
+ * cache and fall back alike. Fails open when robots.txt cannot be read and no
+ * earlier rules are known: a single-page fetcher should not hard-fail on robots
+ * infrastructure (docs/adr/0002).
+ */
+function loadRobots(
   origin: string,
   userAgent: string,
   timeoutMs: number,
   r: Resolved,
 ): Promise<{ rules: RobotsRules; warning?: string }> {
-  const cached = r.robotsCache.get(origin);
-  if (cached) return { rules: cached };
-
-  const robotsUrl = `${origin}/robots.txt`;
-  const { response, error } = await timedGet(
-    robotsUrl,
-    { "User-Agent": userAgent, Accept: "text/plain,*/*" },
-    timeoutMs,
-    r,
-  );
-
-  // Fail-OPEN on any robots retrieval problem (network/timeout/5xx) or a
-  // not-found — a single-page fetcher should not hard-fail on robots infra
-  // issues. This is a deliberate, documented choice (docs/adr/0002); a strict
-  // fail-closed mode is a slice-3 candidate.
-  // A failed lookup can be specific to this request's transport or
-  // redirect policy. Never cache its temporary allow-all fallback.
-  if (error || !response) {
-    const rules: RobotsRules = { rules: [] };
-    return { rules, warning: `robots.txt for ${origin} unreachable (${error?.kind ?? "no response"}); proceeding (fail-open)` };
-  }
-  if (response.status >= 500 || response.status === 429) {
-    const rules: RobotsRules = { rules: [] };
-    return { rules, warning: `robots.txt for ${origin} returned ${response.status}; proceeding (fail-open)` };
-  }
-  if (response.status >= 400) {
-    // 4xx (typically 404) => no restrictions.
-    const rules: RobotsRules = { rules: [] };
-    if (response.status === 404 || response.status === 410) r.robotsCache.set(origin, rules);
-    return { rules };
-  }
-  const body = await response.text();
-  const rules = parseRobots(body, userAgent);
-  if (response.status === 200) r.robotsCache.set(origin, rules);
-  return { rules };
+  return loadRobotsRules({
+    origin, userAgent, cache: r.robotsCache, now: r.now,
+    lookup: async (url, headers) => {
+      const { response, error } = await timedGet(url, headers, timeoutMs, r);
+      return error || !response ? { problem: error?.kind ?? "no response" } : { status: response.status, text: () => response.text() };
+    },
+  });
 }
 
 // Accepted, no content, reset content and partial content cannot establish

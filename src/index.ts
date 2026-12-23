@@ -45,6 +45,7 @@ export type {
   ExactOccurrenceResolution,
   ResolveExactOccurrenceInput,
 } from "./occurrence-resolver.js";
+export { createQuoteFinder } from "./quote-formatting.js";
 export {
   PREPARED_ARTIFACT_FORMAT,
   PREPARED_ARTIFACT_VERSION,

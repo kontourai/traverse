@@ -27,7 +27,11 @@
  *    side).
  */
 
+import type { RobotsRules } from "@kontourai/forage/fetch";
 import type { ContentType } from "../types.js";
+
+/** Parsed robots rules for one origin and crawler. Owned by forage; empty rules allow everything. */
+export type { RobotsRules };
 
 /**
  * A caller-owned description of one fetchable source. Like `TargetFieldSchema`
@@ -437,7 +441,7 @@ export interface FetchSourceOptions {
    * calls. Shared process-wide by default; inject a private map to isolate.
    */
   politenessState?: Map<string, number>;
-  /** per-origin robots.txt cache; inject a private map to isolate. */
+  /** robots.txt cache, per origin and product token; inject a private map to isolate. */
   robotsCache?: Map<string, RobotsRules>;
   /**
    * Snapshot store consulted ONLY when {@link SourceConfig.revalidate} is `true`:
@@ -463,12 +467,6 @@ export interface FetchSourceOptions {
    * docs/decisions/rendered-fetch.md.
    */
   renderImpl?: RenderImpl;
-}
-
-/** Parsed, UA-resolved robots rules for one origin. `null` group = allow-all. */
-export interface RobotsRules {
-  /** ordered (path, allow?) rules for the matched UA group; empty = allow all. */
-  rules: Array<{ path: string; allow: boolean }>;
 }
 
 export const DEFAULT_MIN_DELAY_MS = 1_000;

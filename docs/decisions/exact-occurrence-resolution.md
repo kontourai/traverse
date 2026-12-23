@@ -9,6 +9,8 @@ evidence:
     ref: tests/occurrence-resolver.test.ts
   - kind: issue
     ref: https://github.com/kontourai/traverse/issues/199
+  - kind: doc
+    ref: tests/quote-formatting.test.ts
 ---
 
 # Exact occurrence resolution
@@ -47,13 +49,25 @@ path indices, canonical candidate value, and selected span. This preserves both
 different fields grounded by one span and the same value grounded by distinct
 spans.
 
+Preparation itself changes how a page is written: it escapes characters (`A \* B`)
+and adds link, emphasis and list syntax. A provider that quotes the page's words
+without that syntax is still quoting the page, and dropping it loses a correct fact.
+When an excerpt has no exact match in the visible slice, `createQuoteFinder` looks
+for the same characters in the same order, ignoring only Markdown syntax, escapes
+and spacing. On a hit the excerpt is replaced by the exact prepared slice, which is
+then resolved as above, and the run carries a warning with the count. For text that
+was not prepared as Markdown, only spacing may differ. Copies that are formatted
+differently from each other cannot be told apart, so they are refused.
+
 ## Boundaries
 
 - Exact occurrence resolution grounds excerpts, not candidate values and not
   review decisions.
 - Fuzzy, semantic, normalized, translated, and paraphrased matching may be
   used by a caller as diagnostic information, but never creates a `chars:`
-  locator in Traverse.
+  locator in Traverse. The formatting rule above is not one of these: every
+  letter, digit and mark on the page must match, and the locator is still
+  assigned to an exact slice of the prepared text.
 - A valid hint selects an existing exact match; it cannot manufacture a span or
   bypass excerpt verification against provider-visible prepared content.
 - Overlap windows can propose the same visible span more than once; they dedupe

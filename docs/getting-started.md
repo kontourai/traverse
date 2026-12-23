@@ -160,7 +160,7 @@ Every warning below is a string in `result.warnings`.
 
 | Symptom | Cause | What to do |
 | --- | --- | --- |
-| `dropped proposal for "<field>": excerpt not found in prepared content` | The provider's excerpt is not an exact substring of the prepared text: a paraphrase, a reformat, or a quote from your raw HTML instead of the Markdown. | Prompt for verbatim quotes, or compare against `prepareContent()` output. Traverse never assigns an approximate offset. |
+| `dropped proposal for "<field>": excerpt not found in prepared content` | The provider's words are not in the prepared text: a paraphrase, a translation, skipped words, or a quote from markup that preparation removed. Differences in Markdown syntax and spacing alone are accepted. | Prompt for verbatim quotes, or compare against `prepareContent()` output. Traverse never assigns an approximate offset. |
 | `dropped proposal for unknown fieldPath "<path>" (not in targetSchema)` | The provider returned a field you did not declare. | Declare it, or ignore the drop. Indexed paths such as `items[0].name` are accepted when `items[].name` is declared. |
 | `response truncated at maxTokens; proposals may be incomplete` | The provider's answer hit its output cap. | Raise the adapter's `maxTokens`, or lower `chunkSize`. The run is marked partial. |
 | `provider returned no extraction tool call` | The model answered without calling the extraction tool. | Retry, or try another model. The run is marked partial. |

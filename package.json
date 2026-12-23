@@ -63,7 +63,7 @@
     "docs:build": "npx -y --package=https://codeload.github.com/kontourai/corpus/tar.gz/08c62ccd72880ff4bd4c378ae252ad437b4b4fb5 -- corpus build"
   },
   "dependencies": {
-    "@kontourai/forage": "^1.0.0",
+    "@kontourai/forage": "^1.1.0",
     "linkedom": "^0.18.12",
     "turndown": "^7.2.4"
   },
