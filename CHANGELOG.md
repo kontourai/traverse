@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.4.0](https://github.com/kontourai/traverse/compare/v5.3.0...v5.4.0) (2026-12-27)
+
+
+### Features
+
+* resume bounded extractions without repeating completed chunks ([49c9607](https://github.com/kontourai/traverse/commit/49c9607e26ed5afa8fc680691ae4af1d7faa4d73))
+
 ## [5.3.0](https://github.com/kontourai/traverse/compare/v5.2.1...v5.3.0) (2026-12-23)
 
 
