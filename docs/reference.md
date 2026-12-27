@@ -346,3 +346,11 @@ complete readings with peaks at most 40% of the same ceiling suggest one step
 down. Mark overrides with `manual` to resume from a successful measured peak.
 An empty history starts at the lowest limit. Calling this function never
 changes runtime settings, repeats a request or alters extraction results.
+
+## Resume a fixed capture
+
+Use `createExtractionSession({ content, contentType, sourceRef, targetSchema, provider, ...options })` for one HTML, text or transcript capture. Call `await session.run({ maxProviderCalls: 2, maxTotalTokens, signal })` each time an operator or scheduler authorizes another bounded attempt. Wait for the first run to finish. A session rejects overlapping runs and requires a positive integer call limit. There is no timer. Respect rate limits and classify failures before resuming.
+
+Each attempt returns the whole result in original chunk order with fresh run metadata. Complete answers are retained in process and normalized again against their original offsets. Failed, missing and truncated answers remain eligible. Calls and tokens count only new work in that attempt. Sum them across attempts. Keep the capture time separate from the latest attempt time. A cap on input characters or chunk count requires a new session with revised limits.
+
+Keep provider settings stable and discard the session when the source, policy, provider or schema changes. It holds text and raw responses in memory. Never share a session across principals. Nothing is persisted by the session itself.
