@@ -33,3 +33,8 @@ minimumReleaseAgeExclude:
 # mise supplies node and pnpm on developer machines; CI installs the exact
 # version pinned in package.json. Do not reject a same-major pnpm from mise.
 pmOnFail: ignore
+
+# Keep the DOM parser on patched domutils while LinkeDOM still requests htmlparser2 10.
+overrides:
+  'linkedom>htmlparser2': 11.0.0
+  '@kontourai/bearing>parse5': 8.1.1

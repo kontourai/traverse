@@ -246,6 +246,20 @@ const provider = createRulesProvider({
 });
 ```
 
+For forms with printed row numbers, use `readLineFields(content, fieldPath, pattern)` on prepared text that preserves line breaks.
+Include the label and row marker in the match, and put only the proposed text in the named group `value`.
+
+```ts
+const seats = /Seats available[. ]+12b\s+(?<value>\d+)$/i;
+const rows = readLineFields(content, "shows[].seats", seats).map(field => [field]);
+```
+
+Each result is a `RuleFact` with the full match as its quote. `quoteStart`, `valueStart` and exclusive `valueEnd`
+are UTF-16 offsets into the original string. The reader scans each line independently, including across form feeds,
+ignores sticky mode and the caller's cursor, and retains every nonblank capture in order. Matches without a named
+group or with a capture outside the quote throw. Use trusted patterns. The caller decides how to interpret duplicates,
+conflicts and units. A blank row followed by another row's number yields no candidate.
+
 The first fact of a record is its anchor. The others are looked for between it and the next record's anchor, then between
 the previous one and it, then closest to it. `rows` can also be a function of the prepared text.
 
