@@ -7,7 +7,7 @@
  * @anthropic-ai/sdk pay nothing.
  */
 
-export { extract } from "./extract.js";
+export { extract, createExtractionSession } from "./extract.js";
 export {
   PORTABLE_EXTRACTION_RESULT_ENVELOPE_FORMAT,
   PORTABLE_EXTRACTION_RESULT_ENVELOPE_VERSION,

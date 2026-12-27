@@ -224,8 +224,15 @@ async function dispatchBoundedWaves(
   chunks: PreparedChunks["chunks"],
   maxChars: number,
   runId: string,
+  completed?: Map<number, ChunkOutcome>,
 ): Promise<BoundedDispatchResult> {
   const outcomes: Array<ChunkOutcome | undefined> = new Array(chunks.length);
+  const pending: number[] = [];
+  for (let index = 0; index < chunks.length; index++) {
+    const previous = completed?.get(index);
+    if (previous) outcomes[index] = structuredClone(previous);
+    else pending.push(index);
+  }
   const warnings: string[] = [];
   let providerCalls = 0;
   let totalTokensUsed = 0;
@@ -249,7 +256,7 @@ async function dispatchBoundedWaves(
     const tokenOvershoot = input.maxTotalTokens === undefined ? 0 : totalTokensUsed - input.maxTotalTokens;
     return {
       reason,
-      completedChunks: nextChunk,
+      completedChunks: chunks.length - remainingChunks,
       remainingChunks,
       ...(tokenOvershoot > 0 ? { tokenOvershoot } : {}),
     };
@@ -257,8 +264,8 @@ async function dispatchBoundedWaves(
 
   // Calls are reserved before Promise.all starts so maxProviderCalls cannot be
   // exceeded by concurrently launched work.
-  while (nextChunk < chunks.length) {
-    const remainingChunks = chunks.length - nextChunk;
+  while (nextChunk < pending.length) {
+    const remainingChunks = pending.length - nextChunk;
     if (input.signal?.aborted) {
       partial = partialState("cancelled", remainingChunks);
       warnings.push(`stopped after ${providerCalls} provider call(s): cancelled; ${remainingChunks} chunk(s) not processed`);
@@ -283,12 +290,11 @@ async function dispatchBoundedWaves(
       ? effectiveConcurrency
       : Math.min(effectiveConcurrency, input.maxProviderCalls - providerCalls);
     const wave: ChunkDispatch[][] = [];
-    while (nextChunk < chunks.length && wave.length < callSlots) {
+    while (nextChunk < pending.length && wave.length < callSlots) {
       const group: ChunkDispatch[] = [];
-      while (nextChunk < chunks.length && group.length < effectiveBatchSize) {
-        const chunk = chunks[nextChunk];
-        group.push({ index: nextChunk, content: chunk.text.slice(0, maxChars) });
-        nextChunk++;
+      while (nextChunk < pending.length && group.length < effectiveBatchSize) {
+        const index = pending[nextChunk++];
+        group.push({ index, content: chunks[index].text.slice(0, maxChars) });
       }
       wave.push(group);
     }
@@ -342,6 +348,43 @@ async function dispatchBoundedWaves(
 }
 
 export async function extract(input: ExtractInput): Promise<ExtractionResult> {
+  return runExtraction(input);
+}
+
+/** One immutable text capture. Retain complete answers only inside this session.
+ * Each explicit run has its own budget. Keep the provider configuration stable. */
+export function createExtractionSession(input: Omit<ExtractInput,
+  "content" | "contentType" | "pdfTextExtractor" | "imageTextExtractor" | "signal" | "maxProviderCalls" | "maxTotalTokens"
+> & { content: string; contentType: "text" | "html" | "transcript" }) {
+  const { provider, preparedArtifact, ...settings } = input;
+  if (typeof settings.content !== "string" || !["text", "html", "transcript"].includes(settings.contentType)) {
+    throw new TypeError("An extraction session requires a fixed text capture");
+  }
+  const snapshot = structuredClone(settings);
+  const name = provider.name;
+  const artifact = preparedArtifact && { ...preparedArtifact };
+  const completed = new Map<number, ChunkOutcome>();
+  let running = false;
+  return {
+    async run({ maxProviderCalls, maxTotalTokens, signal }: {
+      maxProviderCalls: number; maxTotalTokens?: number; signal?: AbortSignal;
+    }) {
+      if (running) throw new Error("Extraction already in progress");
+      if (name !== provider.name) throw new Error("Provider changed during extraction");
+      if (!Number.isSafeInteger(maxProviderCalls) || maxProviderCalls < 1) throw new RangeError("Expected a positive call budget");
+      running = true;
+      try {
+        return await runExtraction({
+          ...structuredClone(snapshot), provider, preparedArtifact: artifact, maxProviderCalls, maxTotalTokens, signal,
+        }, completed);
+      } finally {
+        running = false;
+      }
+    },
+  };
+}
+
+async function runExtraction(input: ExtractInput, completed?: Map<number, ChunkOutcome>): Promise<ExtractionResult> {
   const extractedAt = new Date().toISOString();
   const sourceRef = input.sourceRef;
   const provider = input.provider.name;
@@ -532,7 +575,7 @@ export async function extract(input: ExtractInput): Promise<ExtractionResult> {
     // the output cap). A run none of whose dispatched chunks was answered fails.
     let chunksDispatched = 0;
     let chunksAnswered = 0;
-    const dispatched = await dispatchBoundedWaves(input, chunks, maxChars, runId);
+    const dispatched = await dispatchBoundedWaves(input, chunks, maxChars, runId, completed);
     warnings.push(...dispatched.warnings);
     const { outcomes, providerCalls, totalTokensUsed } = dispatched;
     let partial = dispatched.partial;
@@ -643,6 +686,12 @@ export async function extract(input: ExtractInput): Promise<ExtractionResult> {
         warnings.push(located(`dropped ${malformed.dropped} of ${malformed.total} tool items as malformed`));
       }
       if (!missingToolCall && !unusableAnswer) chunksAnswered++;
+      if (completed && !completed.has(i) && !missingToolCall && !unusableAnswer &&
+          !outputTruncated && sentEnd === chunks[i].end && sentEnd > chunks[i].start) {
+        // Never retain references to a provider response or to the caller's result.
+        try { completed.set(i, structuredClone(outcome)); }
+        catch { warnings.push(located("answer could not be retained for resumption")); }
+      }
       // No tool call means nothing was answered, whatever stopped the model.
       sent(missingToolCall
         ? { status: "unread", reason: "missing-tool-call" }
