@@ -260,6 +260,28 @@ ignores sticky mode and the caller's cursor, and retains every nonblank capture 
 group or with a capture outside the quote throw. Use trusted patterns. The caller decides how to interpret duplicates,
 conflicts and units. A blank row followed by another row's number yields no candidate.
 
+For fixed-layout PDFs, `readPdfField(points, region)` can check printed labels before collecting nearby text
+and form widgets. Supply one point per text or widget origin, with `pageNumber`, `x`, `y` and `text`.
+Use one coordinate system for origins and regions. The reader does no rotation or unit conversion.
+
+```ts
+const field = readPdfField(points, {
+  pageNumber: 1,
+  anchors: [
+    { text: "7", bounds: { x: 10, y: 40, width: 10, height: 5 } },
+    { text: "Seats", bounds: { x: 30, y: 40, width: 45, height: 5 } },
+  ],
+  values: { x: 30, y: 20, width: 50, height: 12 },
+});
+```
+
+Each anchor needs a distinct, unique match after trimming surrounding whitespace. Missing or ambiguous anchors
+return `undefined`. A matched blank field returns an empty `values` array. Rectangles include the lower x and y
+bounds and exclude the upper bounds. Pages start at one. Empty anchor specifications and invalid regions throw
+`RangeError`. Matched `anchors` retain specification order. Nonblank `values` retain input order, including
+duplicates and conflicting readings. Both arrays reference the original objects so the caller can inspect source
+ranges and widget IDs, apply its own interpretation and preserve evidence for review.
+
 The first fact of a record is its anchor. The others are looked for between it and the next record's anchor, then between
 the previous one and it, then closest to it. `rows` can also be a function of the prepared text.
 
