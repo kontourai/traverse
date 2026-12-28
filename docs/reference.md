@@ -260,6 +260,14 @@ ignores sticky mode and the caller's cursor, and retains every nonblank capture 
 group or with a capture outside the quote throw. Use trusted patterns. The caller decides how to interpret duplicates,
 conflicts and units. A blank row followed by another row's number yields no candidate.
 
+For comma-separated text, `readCsvRecords(content, maxRecords = 10000, maxColumns = 128)`
+returns ordered `{ start, end, values }` records. Use `content.slice(start, end)` as the verbatim
+quote for a rule. Half-open UTF-16 offsets exclude the initial BOM and record separators.
+Quoted commas, doubled quotes and embedded line breaks are decoded in the string values.
+Blank physical lines are skipped. Quoted empty fields and trailing columns are preserved.
+Malformed quoting or exceeded bounds throw before any results are returned. Limit bytes before
+decoding and check headers and row widths against your schema before mapping values.
+
 For fixed-layout PDFs, `readPdfField(points, region)` can check printed labels before collecting nearby text
 and form widgets. Supply one point per text or widget origin, with `pageNumber`, `x`, `y` and `text`.
 Use one coordinate system for origins and regions. The reader does no rotation or unit conversion.
