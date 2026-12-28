@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.5.0](https://github.com/kontourai/traverse/compare/v5.4.0...v5.5.0) (2026-12-28)
+
+
+### Features
+
+* collect PDF field evidence only beside unique printed anchors ([#285](https://github.com/kontourai/traverse/issues/285)) ([6a90ba5](https://github.com/kontourai/traverse/commit/6a90ba5191dcae453462e8776a6d81ddcc72c800))
+* defer source reads when robots rules cannot be confirmed ([#287](https://github.com/kontourai/traverse/issues/287)) ([2568dee](https://github.com/kontourai/traverse/commit/2568deead3127d6fb4d2984d24c76cf80ce0d420))
+
 ## [5.4.0](https://github.com/kontourai/traverse/compare/v5.3.0...v5.4.0) (2026-12-27)
 
 
