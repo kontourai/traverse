@@ -260,6 +260,10 @@ ignores sticky mode and the caller's cursor, and retains every nonblank capture 
 group or with a capture outside the quote throw. Use trusted patterns. The caller decides how to interpret duplicates,
 conflicts and units. A blank row followed by another row's number yields no candidate.
 
+Browser clients can import `readCsvRecords` and the `CsvRecord` type directly
+from `@kontourai/traverse/csv`. This entry point has no dependencies and
+does not load the Node.js extraction pipeline.
+
 For comma-separated text, `readCsvRecords(content, maxRecords = 10000, maxColumns = 128)`
 returns ordered `{ start, end, values }` records. Use `content.slice(start, end)` as the verbatim
 quote for a rule. Half-open UTF-16 offsets exclude the initial BOM and record separators.

@@ -34,6 +34,8 @@ try {
     "README.md",
     "dist/src/index.js",
     "dist/src/index.d.ts",
+    "dist/src/csv-records.js",
+    "dist/src/csv-records.d.ts",
     "dist/src/anthropic.js",
     "dist/src/anthropic.d.ts",
     "dist/src/fetch/index.js",
