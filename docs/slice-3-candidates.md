@@ -24,9 +24,9 @@ promised; this is a backlog note, not a plan.
 
 ## Discovered while building Slice 2
 
-- **Strict robots fail-closed mode** — a config option to treat an unreachable
-  or 5xx `/robots.txt` as "disallow all" (RFC 9309's stricter reading). Slice 2
-  fails **open** with a warning (see ADR 0002 §D3).
+- **Strict robots checks** — available with `deferOnRobotsFailure`. An
+  inconclusive lookup defers the read. An explicit denial remains a separate
+  result. The default in ADR 0002 §D3 is unchanged.
 - **Fuller robots engine** — the `*`/`$` pattern language and combined groups
   shipped: robots handling is forage's implementation, shared by both packages.
   `Crawl-delay` is still not honored.

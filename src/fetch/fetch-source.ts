@@ -248,25 +248,29 @@ function isAbortError(err: unknown): boolean {
   }
 }
 
-/**
- * Robots rules for `origin`, through forage's loader so both packages match,
- * cache and fall back alike. Fails open when robots.txt cannot be read and no
- * earlier rules are known: a single-page fetcher should not hard-fail on robots
- * infrastructure (docs/adr/0002).
- */
-function loadRobots(
-  origin: string,
+/** Apply the same rules before a plain hop and before handing a URL to a renderer. */
+async function checkRobots(
+  target: URL,
   userAgent: string,
   timeoutMs: number,
   r: Resolved,
-): Promise<{ rules: RobotsRules; warning?: string }> {
-  return loadRobotsRules({
-    origin, userAgent, cache: r.robotsCache, now: r.now,
+  defer: boolean,
+  warnings: string[],
+): Promise<FetchError | undefined> {
+  const robots = await loadRobotsRules({
+    origin: target.origin, userAgent, cache: r.robotsCache, now: r.now, requireFreshCache: defer,
     lookup: async (url, headers) => {
       const { response, error } = await timedGet(url, headers, timeoutMs, r);
       return error || !response ? { problem: error?.kind ?? "no response" } : { status: response.status, text: () => response.text() };
     },
   });
+  if (defer && !robots.resolved) {
+    return { kind: "network", robotsUnavailable: true, message: "Could not confirm robots.txt rules" };
+  }
+  if (robots.warning) warnings.push(robots.warning);
+  if (!isPathAllowed(robots.rules, target.pathname + target.search)) {
+    return { kind: "robots-denied", message: `robots.txt disallows ${userAgentToken(userAgent)} from ${target.href}` };
+  }
 }
 
 // Accepted, no content, reset content and partial content cannot establish
@@ -371,6 +375,11 @@ export async function fetchSource(
     },
     { ...opts, store: undefined },
   );
+  // A second check can expire while the plain page is in flight. A shell
+  // cannot stand in for a deferred or disallowed read under this policy.
+  if (opts.deferOnRobotsFailure && (rendered.error?.robotsUnavailable || rendered.error?.kind === "robots-denied")) {
+    return rendered;
+  }
   if (rendered.snapshot) {
     return withEscalation(rendered, {
       policy,
@@ -455,6 +464,9 @@ async function fetchSourceAttempt(
   const minDelayMs = config.minDelayMs ?? DEFAULT_MIN_DELAY_MS;
   const retries = Math.max(0, Math.min(config.retries ?? DEFAULT_RETRIES, MAX_RETRIES));
   const respectRobots = config.respectRobots ?? true;
+  if (opts.deferOnRobotsFailure && !respectRobots) {
+    return { error: { kind: "invalid-config", message: "Deferral requires robots checks" } };
+  }
 
   // Build headers from caller extras first, then force our honest identity so a
   // caller-supplied `User-Agent` can never override the bot identity/contact.
@@ -488,20 +500,8 @@ async function fetchSourceAttempt(
     // robots is NOT re-checked against any client-side redirect it follows
     // (accepted, documented scope limit).
     if (respectRobots) {
-      const { rules, warning } = await loadRobots(origin, userAgent, timeoutMs, r);
-      if (warning) warnings.push(warning);
-      const pathForRobots = startUrl.pathname + startUrl.search;
-      if (!isPathAllowed(rules, pathForRobots)) {
-        return withWarnings(
-          {
-            error: {
-              kind: "robots-denied",
-              message: `robots.txt disallows ${userAgentToken(userAgent)} from ${startUrl.href}`,
-            },
-          },
-          warnings,
-        );
-      }
+      const error = await checkRobots(startUrl, userAgent, timeoutMs, r, opts.deferOnRobotsFailure ?? false, warnings);
+      if (error) return withWarnings({ error }, warnings);
     }
 
     // politeness: same per-host wait/stamp discipline as the wire-fetch loop.
@@ -617,15 +617,8 @@ async function fetchSourceAttempt(
 
     // robots: check the URL we are ABOUT to fetch, for our UA.
     if (respectRobots) {
-      const { rules, warning } = await loadRobots(origin, userAgent, timeoutMs, r);
-      if (warning) warnings.push(warning);
-      const pathForRobots = currentUrl.pathname + currentUrl.search;
-      if (!isPathAllowed(rules, pathForRobots)) {
-        return withWarnings(
-          { error: { kind: "robots-denied", message: `robots.txt disallows ${userAgentToken(userAgent)} from ${currentUrl.href}` } },
-          warnings,
-        );
-      }
+      const error = await checkRobots(currentUrl, userAgent, timeoutMs, r, opts.deferOnRobotsFailure ?? false, warnings);
+      if (error) return withWarnings({ error }, warnings);
     }
 
     // politeness: wait out the per-host min-delay before starting this request.
