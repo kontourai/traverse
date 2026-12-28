@@ -77,7 +77,7 @@ export interface SourceConfig {
   /**
    * Whether to fetch and honor `/robots.txt` for {@link userAgent} before
    * fetching `url` (and before following any cross-URL redirect hop). Default
-   * `true`. See docs/adr/0002 for the fail-open-on-robots-retrieval-error choice.
+   * `true`. See FetchSourceOptions.deferOnRobotsFailure to require confirmed rules.
    */
   respectRobots?: boolean;
   /**
@@ -272,6 +272,8 @@ export type FetchErrorKind =
  * A typed, non-throwing fetch failure. `status` is populated for `http-error`.
  */
 export interface FetchError {
+  /** The rules lookup was inconclusive. No target was requested at this hop. */
+  robotsUnavailable?: true;
   kind: FetchErrorKind;
   message: string;
   /** HTTP status for `kind === "http-error"`. */
@@ -441,6 +443,8 @@ export interface FetchSourceOptions {
    * calls. Shared process-wide by default; inject a private map to isolate.
    */
   politenessState?: Map<string, number>;
+  /** Skip the target if the rules check could not be resolved. Requires respectRobots. */
+  deferOnRobotsFailure?: boolean;
   /** robots.txt cache, per origin and product token; inject a private map to isolate. */
   robotsCache?: Map<string, RobotsRules>;
   /**

@@ -310,7 +310,7 @@ failure; errors come back as a typed `FetchError` with a `kind`.
 
 | Function | Purpose |
 | --- | --- |
-| `fetchSource(config, opts?)` | Fetch one URL with robots, politeness, timeout, and retries. Robots rules come from forage: `*` and `$` are supported, and rules are cached per origin and product token for 24 hours. After a failed or incomplete lookup the next request checks again, and rules read earlier stay in force. Returns a `Snapshot` or an error. |
+| `fetchSource(config, opts?)` | Fetch one URL with robots, politeness, timeout, and retries. Robots rules come from forage: `*` and `$` are supported, and rules are cached per origin and product token for 24 hours. By default a failed refresh uses earlier rules. Set `opts.deferOnRobotsFailure` to require a resolved check before each plain hop or initial browser navigation. Returns a `Snapshot` or an error. |
 | `createFilesystemSnapshotStore({ root })`, `createInMemorySnapshotStore()` | Snapshot stores. |
 | `replaySource(store, sourceId)` | Return the latest stored snapshot in the same shape as a live fetch. |
 | `fetchAndExtract(config, opts)` | Fetch (`live`, `replay`, or `live-with-capture`) and extract, with a snapshot-anchored `sourceRef`. |
@@ -339,9 +339,18 @@ For both direct and rendered fetches, `fetchSource()` treats HTTP 202, 204,
 205 and 206 as incomplete documents. It returns an `http-error` with the
 original status and saves no snapshot from that response, even if the body
 looks like a complete HTML page. If automatic rendering fails, the successful
-direct response is still available. During revalidation, `fetchSource()`
+direct response is still available unless the caller requires confirmed
+rules and the new check defers or disallows the read. During revalidation, `fetchSource()`
 ignores validators from older snapshots with these statuses so a 304 cannot
 reuse an incomplete document.
+
+With `deferOnRobotsFailure: true`, a timestamped cache entry less than 24 hours
+old, a readable HTTP 200 or an explicit HTTP 404/410 resolves the lookup.
+Undated and future-dated entries trigger a refresh. Other outcomes return a
+`network` error with `robotsUnavailable: true` before requesting the page.
+A blocked path still returns `robots-denied`. Combining deferral with
+`respectRobots: false` is invalid. Pass this option in `fetchOptions` for
+`crawlSource` and `fetchAndExtract`. Replay uses only stored observations.
 
 `fetchSource()` defaults: 1,000 ms minimum delay per host, 15,000 ms timeout,
 2 retries (at most 5), at most 5 redirects, and robots.txt respected. Error

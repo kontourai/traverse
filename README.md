@@ -916,10 +916,13 @@ if (result.error) {
 **Robots & politeness.** With `respectRobots` (default `true`), `/robots.txt` is
 fetched for your `User-Agent` before the request and any redirect hop; a
 disallowed path returns `kind: "robots-denied"` and the page is never fetched.
-Rules follow RFC 9309, including `*` and `$`; the implementation is forage's. If
-`/robots.txt` is itself unreachable or 5xx and was not read earlier, the fetch
-**fails open** with a warning (a single-page fetch should not be blocked by robots *infra* problems —
-see [`docs/adr/0002`](docs/adr/0002-fetch-snapshot-slice2.md)). Politeness is a
+Rules follow RFC 9309, including `*` and `$`; the implementation is forage's. By
+default, a network or server error uses earlier rules when available and
+otherwise allows the read with a warning. To require a confirmed decision,
+pass `{ deferOnRobotsFailure: true }` as the second argument to `fetchSource`.
+An inconclusive lookup then returns a `network` error with
+`robotsUnavailable: true` before requesting that page. A rendered request
+checks the initial URL only. Politeness is a
 per-host minimum delay, enforced in-process.
 
 ### Bounded same-host crawl

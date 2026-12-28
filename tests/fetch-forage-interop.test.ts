@@ -61,6 +61,7 @@ test("carries every fetch option across, since that field set genuinely matches"
     sleep: async () => {},
     random: () => 0.5,
     politenessState,
+    deferOnRobotsFailure: true,
   };
   const translated = toForageFetchOptions(options)!;
 
@@ -70,6 +71,7 @@ test("carries every fetch option across, since that field set genuinely matches"
   // Same Map instance, not a copy: these are live seams a caller inspects after
   // the fetch, and duplicating them would silently break that.
   assert.equal(translated.politenessState, politenessState);
+  assert.equal(translated.deferOnRobotsFailure, true);
   assert.equal(toForageFetchOptions(undefined), undefined);
 });
 
