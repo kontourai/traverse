@@ -1,5 +1,13 @@
 # Changelog
 
+## [5.6.0](https://github.com/kontourai/traverse/compare/v5.5.0...v5.6.0) (2026-12-28)
+
+
+### Features
+
+* expose a standalone CSV entry point for browser clients ([#291](https://github.com/kontourai/traverse/issues/291)) ([da7b9cf](https://github.com/kontourai/traverse/commit/da7b9cf6bfcb0f53ebcc2151ccb3593df031f499))
+* preserve source spans for bounded CSV records ([#289](https://github.com/kontourai/traverse/issues/289)) ([9026b07](https://github.com/kontourai/traverse/commit/9026b07d6a641ca2ee9549d5f29dc29c97b5d59a))
+
 ## [5.5.0](https://github.com/kontourai/traverse/compare/v5.4.0...v5.5.0) (2026-12-28)
 
 
