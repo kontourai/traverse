@@ -53,3 +53,37 @@ export function readPdfField<T extends PdfFieldPoint>(
       inside(point, values) && point.text.trim() && !evidence.includes(point)),
   };
 }
+
+/** Parser-neutral annotations from a single page, in unrotated PDF coordinates. */
+export interface PdfWidget {
+  fieldName?: string;
+  rect?: readonly number[];
+}
+
+/**
+ * Locate a unique widget by its terminal field name before checking its origin.
+ * Ambiguity anywhere on the page fails the match, even outside the tolerance.
+ * Keep the parser's original value, including blank and non-text values.
+ */
+export function locatePdfWidget<T extends PdfWidget>(
+  widgets: readonly T[],
+  target: { name: string; x: number; y: number; tolerance?: number },
+): T | undefined {
+  const { name, x, y, tolerance = 0 } = target;
+  if (!name.trim() || name.includes(".") || ![x, y, tolerance].every(Number.isFinite) || tolerance < 0) {
+    throw new RangeError("Expected a terminal PDF field name, finite origin and nonnegative tolerance");
+  }
+  let match: T | undefined;
+  for (const widget of widgets) {
+    if (typeof widget.fieldName !== "string" ||
+        (widget.fieldName !== name && !widget.fieldName.endsWith("." + name))) continue;
+    if (match) return undefined;
+    match = widget;
+  }
+  const rect = match?.rect;
+  if (!Array.isArray(rect) || rect.length !== 4 ||
+      ![rect[0], rect[1], rect[2], rect[3]].every(Number.isFinite) ||
+      rect[2] <= rect[0] || rect[3] <= rect[1] ||
+      Math.abs(rect[0] - x) > tolerance || Math.abs(rect[1] - y) > tolerance) return undefined;
+  return match;
+}

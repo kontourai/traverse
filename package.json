@@ -18,6 +18,10 @@
   },
   "exports": {
     ".": "./dist/src/index.js",
+    "./pdf-fields": {
+      "types": "./dist/src/pdf-fields.d.ts",
+      "default": "./dist/src/pdf-fields.js"
+    },
     "./csv": {
       "types": "./dist/src/csv-records.d.ts",
       "default": "./dist/src/csv-records.js"
