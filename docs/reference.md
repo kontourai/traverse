@@ -272,6 +272,15 @@ Blank physical lines are skipped. Quoted empty fields and trailing columns are p
 Malformed quoting or exceeded bounds throw before any results are returned. Limit bytes before
 decoding and check headers and row widths against your schema before mapping values.
 
+For interactive forms, import `locatePdfWidget` and `readPdfField` from
+`@kontourai/traverse/pdf-fields` in a browser without loading the extraction pipeline.
+Pass annotations from **one page** to `locatePdfWidget(widgets, { name: "seats[0]", x: 30, y: 20, tolerance: 1 })`.
+Exactly one field name must equal the terminal name or end in a dot followed by that name.
+Its rectangle must be finite with positive area, and the lower corner must be within the
+inclusive tolerance on each axis (default zero). Ambiguous, absent and misplaced fields
+return `undefined`. The original annotation retains its value and provenance. An invalid
+target throws. Check page identity, orientation, labels, field types and values separately.
+
 For fixed-layout PDFs, `readPdfField(points, region)` can check printed labels before collecting nearby text
 and form widgets. Supply one point per text or widget origin, with `pageNumber`, `x`, `y` and `text`.
 Use one coordinate system for origins and regions. The reader does no rotation or unit conversion.
