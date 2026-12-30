@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.7.0](https://github.com/kontourai/traverse/compare/v5.6.0...v5.7.0) (2026-12-30)
+
+
+### Features
+
+* locate unique form widgets in standalone browser PDF fields ([#292](https://github.com/kontourai/traverse/issues/292)) ([448269a](https://github.com/kontourai/traverse/commit/448269a0e00a774f6547794625d10c22d1d24fef))
+
 ## [5.6.0](https://github.com/kontourai/traverse/compare/v5.5.0...v5.6.0) (2026-12-28)
 
 
